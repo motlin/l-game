@@ -1,12 +1,13 @@
 import {HAMMER, HB, HBREAK, ODDS, type OddsItem} from "../art.ts";
 import {$, $$as, $as, cleanName, copyCode, parseJSON} from "../dom.ts";
 import {CONN, DMAP, keyOf, LPATH} from "../geometry.ts";
+import {lacquerDefs, lacquerDisc, lacquerPiece, square, well} from "../lacquer.ts";
 import {type IsoBoard, cellAt as isoCellAt, render as isoRender} from "../iso.ts";
 import {PIECE} from "../piece.ts";
 import {Redo} from "../redo.ts";
 import {getItem, setItem} from "../storage.ts";
 import {NAMES_RESET, view, VIEW_CHANGED} from "../view.ts";
-import {crackTile, crown, crownMini, CW, D, setTurn, shapes, statue, stoneFloor, xy} from "./art.ts";
+import {crackTile, crown, crownMini, CW, D, setTurn, statue, stoneFloor, xy} from "./art.ts";
 import {drawGuide, drawTraps, drawWeak} from "./guide.ts";
 import
 {
@@ -1304,14 +1305,6 @@ function wireInput(): void
 }
 
 // ---- drawing
-const gradients = (prefix: string): string =>
-	COLS.map((c, i) =>
-	{
-		const v = hex2rgb(c),
-			lt = v.map((x) => Math.round(x + (255 - x) * 0.22)),
-			dk = v.map((x) => Math.round(x * 0.86));
-		return `<linearGradient id="${prefix}${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgb(${lt.join(",")})"/><stop offset="1" stop-color="rgb(${dk.join(",")})"/></linearGradient>`;
-	}).join("");
 const oldHammer = (hc: number): boolean => (S.round ?? 0) - (S.hamt?.[hc] ?? S.round ?? 0) >= 4;
 
 function render(): void
@@ -1337,9 +1330,9 @@ function render(): void
 	const AN = (cls: string, t: number, dur: number): string =>
 		t && now - t < dur ? ` class="${cls}" style="animation-delay:-${now - t}ms"` : "";
 	let s =
-		`<defs>${gradients("qg")}` +
-		'<linearGradient id="qsf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b3ada5"/><stop offset="1" stop-color="#8e8982"/></linearGradient><linearGradient id="qstone" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9b4ac"/><stop offset=".5" stop-color="#8f8a83"/><stop offset="1" stop-color="#6f6a64"/></linearGradient><radialGradient id="qN" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#555"/><stop offset="1" stop-color="#0d0d0d"/></radialGradient></defs>';
-	s += '<rect x="0" y="0" width="600" height="600" fill="none"/>';
+		`<defs>${lacquerDefs("qb", Object.fromEntries(COLS.map((c, i) => [i, hex2rgb(c)])))}` +
+		'<linearGradient id="qsf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b3ada5"/><stop offset="1" stop-color="#8e8982"/></linearGradient><linearGradient id="qstone" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9b4ac"/><stop offset=".5" stop-color="#8f8a83"/><stop offset="1" stop-color="#6f6a64"/></linearGradient></defs>';
+	s += well(0, 0, 600, 600);
 	for (let c = 0; c < NC; c++)
 	{
 		const [x, y] = xy(c);
@@ -1351,7 +1344,7 @@ function render(): void
 		}
 		else if (c === S.crack) s += crackTile(x, y, c, S.stone.includes(c));
 		else if (S.stone.includes(c)) s += stoneFloor(x, y, c, justStone?.c === c ? AN("flash", justStone.t, 500) : "");
-		else s += `<rect x="${x + 5}" y="${y + 5}" width="90" height="90" rx="12" fill="#f6ecda"/>`;
+		else s += square("qb", x, y);
 	}
 	if (lastB)
 	{
@@ -1378,17 +1371,16 @@ function render(): void
 	{
 		const cs = cellsOf(q);
 		if (!cs.length) return;
-		const sh = shapes(cs),
-			lifted = q === p && S.phase === "L" && hum && sel.length > 0;
+		const lifted = q === p && S.phase === "L" && hum && sel.length > 0;
 		if (S.alive[q])
-			s += `<g${lifted ? ' opacity=".28"' : ""}><g transform="translate(0,6)" fill="rgba(0,0,0,.3)">${sh}</g><g fill="url(#qg${q})">${sh}</g><g fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3" transform="translate(0,1.5)">${sh}</g><g fill="none" stroke="rgba(0,0,0,.18)" stroke-width="2">${sh}</g></g>`;
+			s += `<g${lifted ? ' opacity=".28"' : ""}>${lacquerPiece("qb", String(q), hex2rgb(COLS[q]!), cs.map(D), N)}</g>`;
 		else s += `<g${fresh.includes(q) ? AN("flash", freshT, 500) : ""}>${statue(cs, j * 4 + q, "")}</g>`;
 	});
 	S.B.forEach((c, i) =>
 	{
 		const [x, y] = xy(c),
 			drop = justDrop?.c === c && now - justDrop.t < 1000;
-		s += `<g${drop ? AN("drop", justDrop!.t, 1000) : lastB?.to === c ? AN("flash", lastBT, 500) : ""}><g transform="translate(0,6)"><circle cx="${x + 50}" cy="${y + 50}" r="24" fill="rgba(0,0,0,.3)"/></g><circle cx="${x + 50}" cy="${y + 50}" r="24" fill="url(#qN)"/><g transform="translate(-7,-8)" data-sx="-7" data-sy="-8"><circle cx="${x + 50}" cy="${y + 50}" r="7" fill="rgba(255,255,255,.14)"/></g></g>`;
+		s += `<g${drop ? AN("drop", justDrop!.t, 1000) : lastB?.to === c ? AN("flash", lastBT, 500) : ""}>${lacquerDisc("qb", x, y)}</g>`;
 		if (hum && S.phase === "B" && selB === i)
 			s += `<circle cx="${x + 50}" cy="${y + 50}" r="32" fill="none" stroke="#fff" stroke-width="10"/><circle cx="${x + 50}" cy="${y + 50}" r="32" fill="none" stroke="#2b1d14" stroke-width="5"/>`;
 	});

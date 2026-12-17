@@ -1,6 +1,7 @@
 import {HAMMER, HB, HBREAK, ODDS, type OddsItem} from "../art.ts";
 import {$, $$as, $as, cleanName, parseJSON} from "../dom.ts";
 import {CONN, DMAP, GENPL, keyOf, LPATH, type Placements} from "../geometry.ts";
+import {lacquerDefs, lacquerDisc, lacquerPiece, square, well} from "../lacquer.ts";
 import {type IsoBoard, cellAt as isoCellAt, render as isoRender} from "../iso.ts";
 import {L_SHAPE, PIECE, T_SHAPE} from "../piece.ts";
 import {Redo} from "../redo.ts";
@@ -1694,13 +1695,8 @@ function render(): void
 		board.setAttribute("viewBox", vb.join(" "));
 		board.dataset["org"] = `50% ${(vb[3]! / 2 / vb[3]!) * 100}%`;
 		board.style.aspectRatio = `${vb[2]}/${vb[3]}`;
-		let s = `<defs>${COLS.map((c, i) =>
-		{
-			const v = h2r(c),
-				lt = v.map((x) => Math.round(x + (255 - x) * 0.22)),
-				dk = v.map((x) => Math.round(x * 0.86));
-			return `<linearGradient id="mg${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgb(${lt.join(",")})"/><stop offset="1" stop-color="rgb(${dk.join(",")})"/></linearGradient>`;
-		}).join("")}</defs>`;
+		const colors = COLS.map(h2r);
+		let s = `<defs>${lacquerDefs("mb", Object.fromEntries(colors.entries()))}</defs>${well(vb[0]!, vb[1]!, vb[2]!, vb[3]!)}`;
 		if (lastT)
 		{
 			const [x, y] = xy(lastT.from);
@@ -1713,7 +1709,7 @@ function render(): void
 				s += `<g class="quake"><rect x="${x + 5}" y="${y + 5}" width="90" height="90" rx="12" fill="#ecdfc6" stroke="rgba(209,59,48,.75)" stroke-width="4"/><path d="M${x + 28} ${y + 30}l14 14l-6 12l16 8l10 16M${x + 42} ${y + 44}l18-10" stroke="#4a3626" stroke-width="2" fill="none" stroke-linecap="round"/></g>`;
 			else if (S.stone.includes(c))
 				s += `<rect x="${x + 5}" y="${y + 5}" width="90" height="90" rx="12" fill="#a39d95" stroke="#6f6a64" stroke-width="2"/><path d="M${x + 25} ${y + 45}l16 6l10-8l14 10" stroke="#5e5953" stroke-width="2" fill="none"/>`;
-			else s += `<rect x="${x + 5}" y="${y + 5}" width="90" height="90" rx="12" fill="#f6ecda"/>`;
+			else s += square("mb", x, y);
 			if (lastT?.to === c)
 				s += `<rect x="${x + 8}" y="${y + 8}" width="84" height="84" rx="12" fill="none" stroke="#c99512" stroke-width="3"/>`;
 		}
@@ -1745,7 +1741,7 @@ function render(): void
 				lifted = q === p && S.phase === "L" && hum && sel.length > 0,
 				gone = !S.alive[q];
 			if (gone && NP === 2)
-				s += `<g><path transform="translate(0,6)" d="${d}" fill="rgba(0,0,0,.3)"/><path d="${d}" fill="url(#mg${q})"/>${cs
+				s += `<g>${lacquerPiece("mb", String(q), colors[q]!, cs.map(D), G)}${cs
 					.map((c) =>
 					{
 						const [x, y] = xy(c);
@@ -1761,12 +1757,12 @@ function render(): void
 					})
 					.join("")}</g>`;
 			else
-				s += `<g${lifted ? ' opacity=".28"' : ""}><path transform="translate(0,6)" d="${d}" fill="rgba(0,0,0,.3)"/><path d="${d}" fill="url(#mg${q})"/><path d="${d}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3" transform="translate(0,1.5)"/></g>`;
+				s += `<g${lifted ? ' opacity=".28"' : ""}>${lacquerPiece("mb", String(q), colors[q]!, cs.map(D), G)}</g>`;
 		});
 		S.B.forEach((c, i) =>
 		{
 			const [x, y] = xy(c);
-			s += `<g transform="translate(0,6)"><circle cx="${x + 50}" cy="${y + 50}" r="24" fill="rgba(0,0,0,.3)"/></g><circle cx="${x + 50}" cy="${y + 50}" r="24" fill="#1a1a1a"/><circle cx="${x + 43}" cy="${y + 42}" r="7" fill="rgba(255,255,255,.15)"/>`;
+			s += lacquerDisc("mb", x, y);
 			if (hum && S.phase === "B" && selB === i)
 				s += `<circle cx="${x + 50}" cy="${y + 50}" r="32" fill="none" stroke="#fff" stroke-width="10"/><circle cx="${x + 50}" cy="${y + 50}" r="32" fill="none" stroke="#2b1d14" stroke-width="5"/>`;
 		});
