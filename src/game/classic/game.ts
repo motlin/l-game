@@ -1,6 +1,7 @@
 import {ODDS} from "../art.ts";
 import {$, $$as, $as, parseJSON} from "../dom.ts";
 import {DMAP, LPATH} from "../geometry.ts";
+import {DISC_RADIUS, lacquerDefs, lacquerDisc, lacquerPiece, square, tint, well} from "../lacquer.ts";
 import {type IsoBoard, cellAt as isoCellAt, render as isoRender} from "../iso.ts";
 import {Redo} from "../redo.ts";
 import {removeItem, setItem} from "../storage.ts";
@@ -455,13 +456,15 @@ function oddsC(): void
 // ---- drawing
 const svg = (): SVGSVGElement => $as("#board", SVGSVGElement);
 
+// The squares of a placement mask.
+const mc = (m: number): number[] => [...Array(16).keys()].filter((c) => m & bit(c));
+// Where those squares are drawn, with the board turned.
+const drawn = (m: number): number[] => mc(m).map((c) => DMAP(c, 4, view.rot));
+
 const drawL = (m: number, t: Side, cls = "", age = 0): string =>
-	`<g class="${cls}"${cls.includes("flash") ? ` style="animation-delay:-${age}ms"` : ""}><g transform="translate(0,6)" fill="rgba(0,0,0,.3)">${lShapes(m)}</g><g fill="url(#g${t})">${lShapes(m)}</g><g fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3" transform="translate(0,1.5)" clip-path="none">${lShapes(m)}</g><g fill="none" stroke="rgba(0,0,0,.18)" stroke-width="2">${lShapes(m)}</g></g>`;
+	`<g class="${cls}"${cls.includes("flash") ? ` style="animation-delay:-${age}ms"` : ""}>${lacquerPiece("lb", t, colOf(t), drawn(m), 4)}</g>`;
 const disc = (c: number, cls = "", age = 0): string =>
-{
-	const [x, y] = xy(c);
-	return `<g class="${cls}"${cls ? ` style="animation-delay:-${age}ms"` : ""}><g transform="translate(0,6)"><circle cx="${x + 50}" cy="${y + 50}" r="25" fill="rgba(0,0,0,.3)"/></g><circle cx="${x + 50}" cy="${y + 50}" r="25" fill="url(#gN)"/><g transform="translate(-7,-8)" data-sx="-7" data-sy="-8"><circle cx="${x + 50}" cy="${y + 50}" r="7" fill="rgba(255,255,255,.18)"/></g></g>`;
-};
+	`<g class="${cls}"${cls ? ` style="animation-delay:-${age}ms"` : ""}>${lacquerDisc("lb", ...xy(c))}</g>`;
 
 let lastNSeen:
 	{
@@ -471,9 +474,6 @@ let lastNSeen:
 	lastNT = 0,
 	flashLSeen: Side | null = null,
 	flashLT = 0;
-
-// The squares of a placement mask.
-const mc = (m: number): number[] => [...Array(16).keys()].filter((c) => m & bit(c));
 
 // Draws the board and the panel beside it. While a hint shows, the board is drawn as it would be after the best move.
 function render(): void
@@ -520,16 +520,21 @@ function render(): void
 	setTurn(view.rot);
 	const t = G.turn,
 		hum = humanTurn();
-	let s = `<defs>
-  <linearGradient id="gR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(opt.colR, 0.25)}"/><stop offset="1" stop-color="${shade(opt.colR, -0.18)}"/></linearGradient>
-  <linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(opt.colB, 0.25)}"/><stop offset="1" stop-color="${shade(opt.colB, -0.18)}"/></linearGradient>
-  <radialGradient id="gN" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#555"/><stop offset="1" stop-color="#0d0d0d"/></radialGradient>
-  <linearGradient id="gT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf3e4"/><stop offset="1" stop-color="#eadcc2"/></linearGradient></defs>`;
-	for (let c = 0; c < 16; c++)
+	const pale =
 	{
-		const [x, y] = xy(c);
-		s += `<rect x="${x + 5}" y="${y + 5}" width="90" height="90" rx="12" fill="url(#gT)"/>`;
-	}
+		R: tint(opt.colR, 0.6),
+		B: tint(opt.colB, 0.6),
+	};
+	let s = `<defs>${lacquerDefs(
+		"lb",
+		{
+			R: opt.colR,
+			B: opt.colB,
+			paleR: pale.R,
+			paleB: pale.B,
+		},
+	)}</defs>${well(0, 0, 400, 400)}`;
+	for (let c = 0; c < 16; c++) s += square("lb", ...xy(c));
 	if (lastN)
 	{
 		const [x, y] = xy(lastN.from);
@@ -550,8 +555,7 @@ function render(): void
 		const lifted = p === t && G.phase === "L" && hum && sel.length > 0;
 		if (p === HA?.t && G.phase === "L")
 		{
-			const sh = lShapes(LS[G.L[p]]!);
-			s += `<g><g transform="translate(0,4)" fill="rgba(0,0,0,.18)">${sh}</g><g fill="${shade(colOf(p), 0.6)}">${sh}</g><g fill="none" stroke="${shade(colOf(p), 0.2)}" stroke-width="2">${sh}</g></g>`;
+			s += `<g>${lacquerPiece("lb", `pale${p}`, pale[p], drawn(LS[G.L[p]]!), 4)}</g>`;
 			continue;
 		}
 		s += drawL(
@@ -568,7 +572,7 @@ function render(): void
 		if (HA?.mv.ni === i)
 		{
 			const [x, y] = xy(c);
-			s += `<circle cx="${x + 50}" cy="${y + 50}" r="25" fill="#9a948c"/><circle cx="${x + 43}" cy="${y + 42}" r="7" fill="rgba(255,255,255,.3)"/>`;
+			s += `<circle cx="${x + 50}" cy="${y + 50}" r="${DISC_RADIUS}" fill="#9a948c"/><circle cx="${x + 43}" cy="${y + 42}" r="7" fill="rgba(255,255,255,.3)"/>`;
 		}
 		else s += disc(c, lastN?.to === c && NOW - lastNT < 500 ? "flash" : "", NOW - lastNT);
 		if (hum && G.phase === "N" && selN === i)
@@ -597,7 +601,7 @@ function render(): void
 		{
 			const [a, b] = xy(G.N[hintMv.ni]!),
 				[x, y] = xy(hintMv.to!);
-			s += `<g class="pulse"><circle cx="${a + 50}" cy="${b + 50}" r="33" fill="none" stroke="#111" stroke-width="4" stroke-dasharray="7 5"/><circle cx="${x + 50}" cy="${y + 50}" r="25" fill="none" stroke="#111" stroke-width="4" stroke-dasharray="7 5"/><line x1="${a + 50}" y1="${b + 50}" x2="${x + 50}" y2="${y + 50}" stroke="#111" stroke-width="3" stroke-dasharray="4 6"/></g>`;
+			s += `<g class="pulse"><circle cx="${a + 50}" cy="${b + 50}" r="33" fill="none" stroke="#111" stroke-width="4" stroke-dasharray="7 5"/><circle cx="${x + 50}" cy="${y + 50}" r="${DISC_RADIUS}" fill="none" stroke="#111" stroke-width="4" stroke-dasharray="7 5"/><line x1="${a + 50}" y1="${b + 50}" x2="${x + 50}" y2="${y + 50}" stroke="#111" stroke-width="3" stroke-dasharray="4 6"/></g>`;
 		}
 	}
 	if (G.over)

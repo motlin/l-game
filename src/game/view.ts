@@ -95,6 +95,11 @@ export function turnBoard(d: number): void
 				if (a) g.setAttribute("gradientTransform", `rotate(${-a} .5 .5)`);
 				else g.removeAttribute("gradientTransform");
 			});
+			// Gloss lies along the top row, which changes with the turn, so it fades out rather than jump.
+			s.querySelectorAll<SVGRectElement>(".gloss").forEach((g) =>
+			{
+				g.style.opacity = String(0.38 * cs * cs);
+			});
 			s.querySelectorAll<SVGGElement>('g[transform^="translate(0,"],g[data-sy]').forEach((g) =>
 			{
 				if (g.dataset["sy"] === undefined)

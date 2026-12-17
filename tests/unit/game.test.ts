@@ -3,6 +3,7 @@ import {qCode, qFmt, qParse, START_L, PL} from "../../src/game/battle/rules.ts";
 import {createBoard, fmtCode, type Position, type Side} from "../../src/game/classic/rules.ts";
 import {solve} from "../../src/game/classic/solver.ts";
 import {describeVerdict, outcome} from "../../src/game/classic/verdict.ts";
+import {glossBars} from "../../src/game/lacquer.ts";
 import {Redo} from "../../src/game/redo.ts";
 
 const games =
@@ -372,5 +373,48 @@ describe("the perfect-play verdict", () =>
 				d: 8,
 			},
 		]);
+	});
+});
+
+describe("the gloss on a lacquered piece", () =>
+{
+	it("lies along the top row of each part of the piece, however it is turned", () =>
+	{
+		expect(
+			{
+				topRowOfTwo: glossBars([1, 2, 6, 10], 4),
+				topRowOfOne: glossBars([5, 9, 13, 14], 4),
+				splitInTwo: glossBars([0, 1, 35], 6),
+			},
+		).toStrictEqual(
+			{
+				topRowOfTwo: [
+					{
+						x: 125,
+						y: 21,
+						width: 150,
+					},
+				],
+				topRowOfOne: [
+					{
+						x: 125,
+						y: 121,
+						width: 50,
+					},
+				],
+				splitInTwo: [
+					{
+						x: 25,
+						y: 21,
+						width: 150,
+					},
+					{
+						x: 525,
+						y: 521,
+						width: 50,
+					},
+				],
+			},
+		);
 	});
 });
