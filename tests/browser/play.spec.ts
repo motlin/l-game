@@ -108,6 +108,17 @@ test("switching to 4 players shows the battle board with four L's and four block
 	await page.locator("#qredo").click();
 	await expect(page.locator("#qstatus")).toHaveText(moved!);
 	await expect(page.locator("#qredo")).toBeDisabled();
+	// Each L keeps its gloss in both views.
+	await expect(page.locator("#qboard .gloss")).toHaveCount(4);
+	await page
+		.getByText(
+			"Corner view (3D)",
+			{
+				exact: true,
+			},
+		)
+		.click();
+	await expect(page.locator("#qboard .gloss")).toHaveCount(4);
 	expect(errors).toStrictEqual([]);
 });
 
