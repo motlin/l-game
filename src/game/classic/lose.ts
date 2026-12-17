@@ -378,7 +378,7 @@ export function wayOf(P: Pick<Position, "L" | "N">, loser: Side): Way | null
 export const wayTag = (w: Way | null): string =>
 	w && !w.d ? `Way ${w.i} (${flatW() ? "" : `${cLabel(w).toLowerCase()}, `}${w.p.toFixed(1)}% of games)` : "";
 
-export interface Match
+interface Match
 {
 	w: Way;
 	loser: Side;

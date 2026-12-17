@@ -5,7 +5,7 @@ import type {Solution} from "./solver.ts";
 // A value is from the side to move, as the solver keeps it: 1 a win, -1 a loss, 2 a draw, with the plies to the end.
 
 // Green when you win against the computer, red when it does, and neutral between two people.
-export type VerdictKind = "win" | "loss" | "draw" | "decisive";
+type VerdictKind = "win" | "loss" | "draw" | "decisive";
 
 export interface Verdict
 {
@@ -13,7 +13,7 @@ export interface Verdict
 	text: string;
 }
 
-export interface Outcome
+interface Outcome
 {
 	v: number;
 	d: number;

@@ -5,7 +5,7 @@ import {view} from "./view.ts";
 
 // The 3D corner view of any board: an isometric drawing of the tray, its squares and the pieces raised into solids.
 
-export interface IsoPiece
+interface IsoPiece
 {
 	cells: number[];
 	color: string;
@@ -19,7 +19,7 @@ export interface IsoPiece
 	q?: number;
 }
 
-export interface IsoDisc
+interface IsoDisc
 {
 	c: number;
 	ring?: string | null;
@@ -28,7 +28,7 @@ export interface IsoDisc
 	age?: number;
 }
 
-export interface IsoTile
+interface IsoTile
 {
 	c: number;
 	fill?: string;
@@ -38,7 +38,7 @@ export interface IsoTile
 	op?: number;
 }
 
-export interface IsoMark
+interface IsoMark
 {
 	c: number;
 	color?: string;
