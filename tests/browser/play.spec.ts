@@ -154,3 +154,40 @@ test("switching to the T game reloads as the T game with its own opening", async
 	await expect(page.locator("#status")).toHaveText("Your move: place the T");
 	expect(errors).toStrictEqual([]);
 });
+
+test("the lesson shows one step at a time, and a swipe only picks squares that can make an L", async ({page}) =>
+{
+	const errors: string[] = [];
+	page.on("pageerror", (error) => errors.push(error.message));
+	await page.goto("/");
+	await page.locator("#tutGo").click();
+	const picked = page.locator('#board rect[stroke-dasharray="10 6"]'),
+		pieceHint = page.locator("#board g.pulse > path"),
+		discHint = page.locator("#board g.pulse > line");
+	await expect(page.locator("#coach h3")).toHaveText("Move your L.");
+	await expect(pieceHint).toHaveCount(1);
+	await expect(discHint).toHaveCount(0);
+	// Down the right-hand column, whose fourth square would make a straight line, then back up and around the corner.
+	// The whole board is in view beside the lesson, so nothing scrolls.
+	const box = (await page.locator("#board").boundingBox())!;
+	expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+	const over = async (c: number): Promise<void> =>
+		page.mouse.move(
+			box.x + ((c % 4) + 0.5) * (box.width / 4),
+			box.y + (Math.floor(c / 4) + 0.5) * (box.height / 4),
+			{
+				steps: 4,
+			},
+		);
+	await over(3);
+	await page.mouse.down();
+	for (const c of [7, 11, 15]) await over(c);
+	await expect(picked).toHaveCount(3);
+	for (const c of [11, 7, 3, 2]) await over(c);
+	await expect(picked).toHaveCount(4);
+	await page.mouse.up();
+	await expect(page.locator("#coach h3")).toHaveText("Move a disc, or end your turn.");
+	await expect(pieceHint).toHaveCount(0);
+	await expect(discHint).toHaveCount(1);
+	expect(errors).toStrictEqual([]);
+});

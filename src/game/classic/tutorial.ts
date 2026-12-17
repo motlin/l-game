@@ -88,15 +88,15 @@ export function renderCoach(): void
 	else if (G.turn !== you)
 		html = `<b class="k">Lesson: turn ${turnNo}</b><h3>The computer is moving.</h3><p>Its ${sw(other(you))}L moves first, then it may move a disc. Watch where it goes: it is trying to trap you.</p>`;
 	else if (G.phase === "L")
-		html = `<b class="k">Lesson: turn ${turnNo}, step 1 of 2</b><h3>Move your L.</h3><p>Your L is the ${sw(you)}one. In one swipe, drag across four empty squares that make an L shape, somewhere different from where it is now. Squares your L already covers count as empty. If you let go early, just swipe again.</p><p class="muted">Not sure where? Copy the glowing dashed shape.</p><div class="row"><button id="tutQuit">Skip the lesson</button></div>`;
+		html = `<b class="k">Lesson: turn ${turnNo}, step 1 of 2</b><h3>Move your L.</h3><p>Your L is the ${sw(you)}one. In one swipe, drag across four empty squares that make an L shape, somewhere different from where it is now. Squares your L already covers count as empty. If you let go early, just swipe again.</p><p class="muted">Not sure where? Copy the glowing shape.</p><div class="row"><button id="tutQuit">Skip the lesson</button></div>`;
 	else
-		html = `<b class="k">Lesson: turn ${turnNo}, step 2 of 2</b><h3>Move a disc, or end your turn.</h3><p>You may move one black disc to any empty square to block the computer. Tap a disc, then an empty square. If you don't want to, press <b>End turn</b>.</p>`;
+		html = `<b class="k">Lesson: turn ${turnNo}, step 2 of 2</b><h3>Move a disc, or end your turn.</h3><p>You may move one black disc to any empty square to block the computer. Tap a disc, then an empty square. If you don't want to, press <b>End turn</b>.</p><p class="muted">${st.hintMv && st.hintMv.ni < 0 ? "Not sure? Here it is best to leave both discs alone." : "Not sure? The dotted line shows a good move."}</p>`;
 	el.innerHTML = html;
 	document.getElementById("tutDone")?.addEventListener("click", finishTutorial);
 	document.getElementById("tutQuit")?.addEventListener("click", finishTutorial);
-	if (!G.over && G.turn === you && G.phase === "L" && !st.sel.length && !st.hintMv && !st.busy && ready())
+	if (!G.over && G.turn === you && !st.sel.length && !st.hintMv && !st.busy && ready())
 	{
-		st.hintMv = pick(legalL(you).flatMap((j) => optionsFor(you, j)));
+		st.hintMv = pick((G.phase === "L" ? legalL(you) : [G.L[you]]).flatMap((j) => optionsFor(you, j)));
 		window.setTimeout(hooks.render, 0);
 	}
 }
@@ -126,10 +126,10 @@ function startTutorial(): void
 	save();
 	hooks.syncRadios();
 	hooks.newGame(TUTPOS, true);
-	$(".game").scrollIntoView(
+	$("#board").scrollIntoView(
 		{
 			behavior: "smooth",
-			block: "start",
+			block: "nearest",
 		},
 	);
 }

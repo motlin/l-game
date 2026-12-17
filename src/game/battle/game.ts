@@ -1,6 +1,6 @@
 import {HAMMER, HB, HBREAK, ODDS, type OddsItem} from "../art.ts";
 import {$, $$as, $as, cleanName, copyCode, parseJSON} from "../dom.ts";
-import {CONN, DMAP, keyOf, LPATH} from "../geometry.ts";
+import {CONN, DMAP, fitsPiece, keyOf, LPATH} from "../geometry.ts";
 import {lacquerDefs, lacquerDisc, lacquerPiece, square, well} from "../lacquer.ts";
 import {type IsoBoard, cellAt as isoCellAt, render as isoRender} from "../iso.ts";
 import {PIECE} from "../piece.ts";
@@ -1135,10 +1135,9 @@ function moveB(i: number, c: number): void
 }
 function commitL(): void
 {
-	const j = PIDX.get(keyOf(sel));
+	const j = PIDX.get(keyOf(sel))!;
 	sel = [];
-	if (j === undefined) msg("Those four squares don't make an L. Swipe again.");
-	else if (j === S.L[S.turn]) msg("Your L has to end up somewhere new.");
+	if (j === S.L[S.turn]) msg("Your L has to end up somewhere new.");
 	else if (S.crack >= 0 && PL[j]!.includes(S.crack)) msg("That tile is cracking: your L has to move off it.");
 	else if (legal(S.turn).includes(j))
 	{
@@ -1214,7 +1213,15 @@ function wireInput(): void
 	{
 		if (!drag || S.phase !== "L") return;
 		const c = cellAt(e);
-		if (c >= 0 && freeFor(c, S.turn) && !sel.includes(c) && sel.length < PL[S.L[S.turn]!]!.length)
+		if (
+			c >= 0 &&
+			freeFor(c, S.turn) &&
+			!sel.includes(c) &&
+			fitsPiece(
+				[...sel, c],
+				BY[SH[S.L[S.turn]!]!]!.map((j) => PL[j]!),
+			)
+		)
 		{
 			sel.push(c);
 			render();

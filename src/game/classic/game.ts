@@ -1,6 +1,6 @@
 import {ODDS} from "../art.ts";
 import {$, $$as, $as, parseJSON} from "../dom.ts";
-import {DMAP, LPATH} from "../geometry.ts";
+import {DMAP, fitsPiece, LPATH} from "../geometry.ts";
 import {DISC_RADIUS, lacquerDefs, lacquerDisc, lacquerPiece, square, tint, well} from "../lacquer.ts";
 import {type IsoBoard, cellAt as isoCellAt, render as isoRender} from "../iso.ts";
 import {Redo} from "../redo.ts";
@@ -271,15 +271,20 @@ function msg(t: string): void
 	}, 1800);
 }
 
+// Every placement of the mover's own shape.
+const sameShape = (): number[][] =>
+{
+	const own = SHP[st.G.L[st.G.turn]];
+	return LS.filter((_m, j) => SHP[j] === own).map(mc);
+};
+
 function tryCommit(): void
 {
 	const {G} = st,
 		t = G.turn,
-		j = LIDX.get(cells(st.sel));
+		j = LIDX.get(cells(st.sel))!;
 	st.sel = [];
-	if (j !== undefined && SHP[j] !== SHP[G.L[t]]) msg(`Your piece is ${SHP[G.L[t]] ? "a T" : "an L"}. Try again.`);
-	else if (j === undefined) msg("Those four squares don't make an L. Try again.");
-	else if (j === G.L[t]) msg(`Your ${SHP[G.L[t]] ? "T" : "L"} has to end up somewhere new.`);
+	if (j === G.L[t]) msg(`Your ${SHP[G.L[t]] ? "T" : "L"} has to end up somewhere new.`);
 	else
 	{
 		lastL =
@@ -518,6 +523,8 @@ function render(): void
 		if (HA.mv.ni >= 0) st.G.N[HA.mv.ni] = HA.mv.to!;
 	}
 	const {G, sel, hintMv} = st;
+	// The lesson shows the piece's move and then the disc's, one step at a time.
+	const pieceFirst = G.tut && G.phase === "L";
 	setTurn(view.rot);
 	const t = G.turn,
 		hum = humanTurn();
@@ -598,7 +605,7 @@ function render(): void
 	if (hintMv)
 	{
 		if (G.phase === "L") s += `<g class="pulse" opacity=".55" fill="${fill}">${lShapes(LS[hintMv.j]!)}</g>`;
-		if (hintMv.ni >= 0)
+		if (hintMv.ni >= 0 && !pieceFirst)
 		{
 			const [a, b] = xy(G.N[hintMv.ni]!),
 				[x, y] = xy(hintMv.to!);
@@ -713,7 +720,7 @@ function render(): void
 							op: 0.4,
 						},
 					);
-			if (hintMv.ni >= 0)
+			if (hintMv.ni >= 0 && !pieceFirst)
 			{
 				o.rings.push(
 					{
@@ -1013,7 +1020,12 @@ function wireInput(): void
 	{
 		if (!drag || st.G.phase !== "L") return;
 		const c = cellAt(e);
-		if (c >= 0 && !(blockedFor(st.G.turn) & bit(c)) && !st.sel.includes(c) && st.sel.length < 4)
+		if (
+			c >= 0 &&
+			!(blockedFor(st.G.turn) & bit(c)) &&
+			!st.sel.includes(c) &&
+			fitsPiece([...st.sel, c], sameShape())
+		)
 		{
 			st.sel.push(c);
 			render();

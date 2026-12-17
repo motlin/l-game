@@ -152,6 +152,10 @@ export interface Placements
 	BY: number[][];
 }
 
+// Whether a swipe across these squares could still become the piece, given every placement of its shape.
+export const fitsPiece = (cells: number[], placed: number[][]): boolean =>
+	placed.some((placement) => cells.every((c) => placement.includes(c)));
+
 export const keyOf = (cs: number[]): string => [...cs].toSorted((a, b) => a - b).join(",");
 
 // Every placement of the player's piece on an N x N board, plus the smaller pieces a hammer can chip it down to (3-square

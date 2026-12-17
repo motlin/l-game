@@ -1,6 +1,6 @@
 import {HAMMER, HB, HBREAK, ODDS, type OddsItem} from "../art.ts";
 import {$, $$as, $as, cleanName, parseJSON} from "../dom.ts";
-import {CONN, DMAP, GENPL, keyOf, LPATH, type Placements} from "../geometry.ts";
+import {CONN, DMAP, fitsPiece, GENPL, keyOf, LPATH, type Placements} from "../geometry.ts";
 import {lacquerDefs, lacquerDisc, lacquerPiece, square, well} from "../lacquer.ts";
 import {type IsoBoard, cellAt as isoCellAt, render as isoRender} from "../iso.ts";
 import {L_SHAPE, PIECE, T_SHAPE} from "../piece.ts";
@@ -1118,10 +1118,9 @@ function spawnHammer(): void
 function commitL(): void
 {
 	const p = S.turn,
-		j = placements.PIDX.get(keyOf(sel));
+		j = placements.PIDX.get(keyOf(sel))!;
 	sel = [];
-	if (j === undefined) msg("Those four tiles don't make an L. Swipe again.");
-	else if (j === S.L[p]) msg("Your L has to end up somewhere new.");
+	if (j === S.L[p]) msg("Your L has to end up somewhere new.");
 	else if (S.crack >= 0 && PL(j).includes(S.crack)) msg("That tile is cracking: your L can't stand on it.");
 	else if (legal(p).includes(j))
 	{
@@ -1245,7 +1244,12 @@ function wireInput(): void
 	{
 		if (!drag || S.phase !== "L") return;
 		const c = cellAt(e);
-		if (c >= 0 && freeFor(c, S.turn) && !sel.includes(c) && sel.length < PL(S.L[S.turn]!).length)
+		if (
+			c >= 0 &&
+			freeFor(c, S.turn) &&
+			!sel.includes(c) &&
+			fitsPiece([...sel, c], placements.BY[placements.SH[S.L[S.turn]!]!]!.map(PL))
+		)
 		{
 			sel.push(c);
 			render();

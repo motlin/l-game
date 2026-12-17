@@ -3,6 +3,7 @@ import {qCode, qFmt, qParse, START_L, PL} from "../../src/game/battle/rules.ts";
 import {createBoard, fmtCode, type Position, type Side} from "../../src/game/classic/rules.ts";
 import {solve} from "../../src/game/classic/solver.ts";
 import {describeVerdict, outcome} from "../../src/game/classic/verdict.ts";
+import {fitsPiece} from "../../src/game/geometry.ts";
 import {glossBars} from "../../src/game/lacquer.ts";
 import {Redo} from "../../src/game/redo.ts";
 
@@ -416,5 +417,20 @@ describe("the gloss on a lacquered piece", () =>
 				],
 			},
 		);
+	});
+});
+
+describe("swiping a piece", () =>
+{
+	it("takes a square only while some placement of the piece covers every square picked", () =>
+	{
+		// An L down columns 1 and 2 of a 4 by 4 board, and the same L flipped.
+		const placements = [
+			[0, 4, 8, 9],
+			[1, 5, 8, 9],
+		];
+		expect(
+			[[0], [8, 9], [0, 4, 8], [0, 4, 8, 12], [0, 5]].map((cells) => fitsPiece(cells, placements)),
+		).toStrictEqual([true, true, true, false, false]);
 	});
 });
