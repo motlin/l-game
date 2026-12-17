@@ -1,5 +1,6 @@
 import {crownAt, HAMMER, HBREAK} from "./art.ts";
 import {COMPS, corner, DMAP, outlinePoints} from "./geometry.ts";
+import {glossBars} from "./lacquer.ts";
 import {view} from "./view.ts";
 
 // The 3D corner view of any board: an isometric drawing of the tray, its squares and the pieces raised into solids.
@@ -77,7 +78,9 @@ const u = 100,
 	Sn = 0.5,
 	H = 0.42,
 	TH = 0.38,
-	DH = 0.26;
+	DH = 0.26,
+	// How far the tray's walnut frame reaches past the squares.
+	FRAME = 0.24;
 let cT = 1,
 	sT = 0,
 	CEN = 0;
@@ -127,8 +130,11 @@ function lcg(seed: number): () => number
 	};
 }
 
+// Points on the top of a piece, as drawn.
+const onTop = (points: number[][]): number[][] => points.map((q) => P(q[0]!, q[1]!, H));
+
 // A piece's outline in board units, its corners rounded with five points each.
-function outline(cells: number[], N: number, ins = 0.12, ro = 0.17, ri = 0.08): number[][]
+function outline(cells: number[], N: number, ins = 0.09, ro = 0.2, ri = 0.18): number[][]
 {
 	const pts = outlinePoints(cells, N);
 	const n = pts.length,
@@ -295,8 +301,9 @@ export function render(svg: SVGSVGElement, board: IsoBoard): void
 	}
 	const N = o.N,
 		W = N * C * u,
-		top = 1.3 * u;
-	let vb = [-W - 24, -top, 2 * W + 48, N * u + TH * u + top + 24];
+		top = 0.95 * u,
+		side = W + 2 * FRAME * C * u + 6;
+	let vb = [-side, -top, 2 * side, (N + FRAME + TH) * u + top + 40];
 	const th = view.theta;
 	cT = Math.cos(th);
 	sT = Math.abs(th) < 1e-6 ? 0 : Math.sin(th);
@@ -350,16 +357,13 @@ export function render(svg: SVGSVGElement, board: IsoBoard): void
 	svg.setAttribute("viewBox", vb.map(f).join(" "));
 	svg.style.aspectRatio = `${f(vb[2]!)}/${f(vb[3]!)}`;
 	// a rounded rectangle in board coordinates, traced clockwise
-	let s = "";
+	const ID = svg.id || "iso";
+	let s = `<defs><linearGradient id="${ID}-tray" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a4d2d"/><stop offset=".6" stop-color="#4a2e18"/><stop offset="1" stop-color="#5f3b21"/></linearGradient><radialGradient id="${ID}-disc" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#6a6a6a"/><stop offset="1" stop-color="#1a1a1a"/></radialGradient></defs>`;
 	if (!o.present)
 	{
-		const ol = rrect(0, 0, N, N, 0.28);
-		s +=
-			extrude(ol, -TH, "#3d2616", "#2a190e") +
-			poly(
-				ol.map((q) => P(q[0]!, q[1]!)),
-				"#3a2416",
-			);
+		const frame = rrect(-FRAME, -FRAME, N + FRAME, N + FRAME, 0.44),
+			onFloor = (ol: number[][]): number[][] => ol.map((q) => P(q[0]!, q[1]!));
+		s += `<g class="isotray">${extrude(frame, -TH, "#3d2616", "#22140a")}${poly(onFloor(frame), `url(#${ID}-tray)`)}${poly(onFloor(rrect(-FRAME + 0.02, -FRAME + 0.02, N + FRAME - 0.02, N + FRAME - 0.02, 0.42)), "none", ' stroke="#8a5f3c" stroke-width="3" opacity=".7"')}${poly(onFloor(rrect(-0.04, -0.04, N + 0.04, N + 0.04, 0.18)), "#2b1a0d")}</g>`;
 	}
 	// squares are rounded, with walnut gaps between them, like the top view
 	const tile = (c: number, i: number, fill: string, ex = ""): string =>
@@ -372,7 +376,7 @@ export function render(svg: SVGSVGElement, board: IsoBoard): void
 			ex,
 		);
 	};
-	const TG = `${svg.id || "iso"}-tg`;
+	const TG = `${ID}-tg`;
 	s += `<defs><linearGradient id="${TG}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf3e4"/><stop offset="1" stop-color="#eadcc2"/></linearGradient></defs>`;
 	const HS = new Set(o.holes ?? []),
 		SS = new Set(o.stone ?? []);
@@ -486,7 +490,7 @@ export function render(svg: SVGSVGElement, board: IsoBoard): void
 					cells: cc,
 				},
 			);
-	parts.forEach((pc) =>
+	parts.forEach((pc, index) =>
 	{
 		const col = pc.stone ? "#8f8a84" : pc.color,
 			ol = outline(pc.cells, N),
@@ -505,7 +509,7 @@ export function render(svg: SVGSVGElement, board: IsoBoard): void
 				rb = RC(b[0]!, b[1]!);
 			if (nx + ny <= 0.001) continue;
 			const w = Math.max(0, Math.min(1, ny / (Math.max(0, nx) + Math.max(0, ny) || 1))),
-				shade = -0.28 - 0.18 * w;
+				shade = -0.3 - 0.18 * w;
 			items.push(
 				{
 					d: (ra[0] + rb[0] + ra[1] + rb[1]) / 2,
@@ -521,22 +525,25 @@ export function render(svg: SVGSVGElement, board: IsoBoard): void
 				return `${f(r2[0]!)},${f(r2[1]!)}`;
 			})
 			.join(" ");
-		let tp = `<polygon points="${topPoints}" fill="${sh(col, 0.12)}"/>`;
-		// rim light on the back edges, a faint line on the front edges
-		let back = "",
-			front = "";
-		for (let i2 = 0; i2 < ol.length; i2++)
-		{
-			const a = ol[i2]!,
-				b = ol[(i2 + 1) % ol.length]!,
-				[nx, ny] = RN(b[1]! - a[1]!, -(b[0]! - a[0]!)),
-				A = P(a[0]!, a[1]!, H),
-				B = P(b[0]!, b[1]!, H),
-				seg = `M${f(A[0]!)} ${f(A[1]!)}L${f(B[0]!)} ${f(B[1]!)}`;
-			if (nx + ny < 0) back += seg;
-			else front += seg;
-		}
-		tp += `<path d="${back}" stroke="rgba(255,255,255,.5)" stroke-width="3" fill="none" stroke-linecap="round"/><path d="${front}" stroke="rgba(0,0,0,.15)" stroke-width="1.5" fill="none"/>`;
+		const topFill = `${ID}-top${index}`;
+		let tp = `<defs><linearGradient id="${topFill}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sh(col, 0.24)}"/><stop offset="1" stop-color="${sh(col, -0.08)}"/></linearGradient></defs><polygon points="${topPoints}" fill="url(#${topFill})"/>`;
+		// The rim line and the gloss along the top row. A turn moves the gloss to another row, so it fades out on the way.
+		if (!pc.stone)
+			tp +=
+				poly(
+					onTop(outline(pc.cells, N, 0.18, 0.13, 0.12)),
+					"none",
+					' stroke="#fff" stroke-opacity=".38" stroke-width="3.5" stroke-linejoin="round"',
+				) +
+				glossBars(pc.cells, N)
+					.map(({x, y, width}) =>
+						poly(
+							onTop(rrect(x / u, y / u + 0.02, (x + width) / u, y / u + 0.15, 0.065)),
+							"#fff",
+							` class="gloss" opacity="${(0.42 * cT * cT).toFixed(2)}"`,
+						),
+					)
+					.join("");
 		if (pc.stone) for (const c of pc.cells) tp += stoneTop(N, c);
 		if (pc.hl)
 			tp += `<polygon points="${topPoints}" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" opacity=".9"/>`;
@@ -583,7 +590,7 @@ export function render(svg: SVGSVGElement, board: IsoBoard): void
 				? ` class="flash" style="animation-delay:-${dc.age ?? 0}ms"`
 				: "";
 		s +=
-			`<g${cls}><ellipse cx="${f(b[0]!)}" cy="${f(b[1]! + 4)}" rx="${f(rx + 4)}" ry="${f(ry + 3)}" fill="rgba(0,0,0,.25)"/><path d="M${f(T[0] - rx)} ${f(T[1])}L${f(T[0] - rx)} ${f(b[1]!)}A${f(rx)} ${f(ry)} 0 0 0 ${f(T[0] + rx)} ${f(b[1]!)}L${f(T[0] + rx)} ${f(T[1])}Z" fill="#111"/><ellipse cx="${f(T[0])}" cy="${f(T[1])}" rx="${f(rx)}" ry="${f(ry)}" fill="#3a3a3a"/><ellipse cx="${f(T[0] - 10)}" cy="${f(T[1] - 4)}" rx="${f(rx * 0.35)}" ry="${f(ry * 0.35)}" fill="rgba(255,255,255,.18)"/>` +
+			`<g${cls}><ellipse cx="${f(b[0]!)}" cy="${f(b[1]! + 4)}" rx="${f(rx + 4)}" ry="${f(ry + 3)}" fill="rgba(0,0,0,.25)"/><path d="M${f(T[0] - rx)} ${f(T[1])}L${f(T[0] - rx)} ${f(b[1]!)}A${f(rx)} ${f(ry)} 0 0 0 ${f(T[0] + rx)} ${f(b[1]!)}L${f(T[0] + rx)} ${f(T[1])}Z" fill="#080808"/><ellipse cx="${f(T[0])}" cy="${f(T[1])}" rx="${f(rx)}" ry="${f(ry)}" fill="url(#${ID}-disc)"/><ellipse cx="${f(T[0])}" cy="${f(T[1])}" rx="${f(rx * 0.82)}" ry="${f(ry * 0.82)}" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="2.5"/><ellipse cx="${f(T[0] - 12)}" cy="${f(T[1] - 7)}" rx="10" ry="4.5" fill="#fff" opacity=".4" transform="rotate(-20 ${f(T[0] - 12)} ${f(T[1] - 7)})"/>` +
 			(dc.ring
 				? `<ellipse cx="${f(T[0])}" cy="${f(T[1])}" rx="${f(rx + 12)}" ry="${f(ry + 8)}" fill="none" stroke="#fff" stroke-width="10"/><ellipse cx="${f(T[0])}" cy="${f(T[1])}" rx="${f(rx + 12)}" ry="${f(ry + 8)}" fill="none" stroke="${dc.ring}" stroke-width="5"/>`
 				: "") +
