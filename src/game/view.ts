@@ -1,3 +1,4 @@
+import {spinOutlines} from "./lacquer.ts";
 import {setItem} from "./storage.ts";
 
 // How every board is drawn: flat from the top or in 3D from a corner, how many quarter turns clockwise it is turned,
@@ -95,6 +96,7 @@ export function turnBoard(d: number): void
 				if (a) g.setAttribute("gradientTransform", `rotate(${-a} .5 .5)`);
 				else g.removeAttribute("gradientTransform");
 			});
+			spinOutlines(s, rad);
 			// Gloss lies along the top row, which changes with the turn, so it fades out rather than jump.
 			s.querySelectorAll<SVGRectElement>(".gloss").forEach((g) =>
 			{

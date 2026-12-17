@@ -30,6 +30,13 @@ async function swipe(page: Page, board: string, cells: number[], n: number): Pro
 	await page.mouse.up();
 }
 
+// Where an element's left and right edges sit, to the pixel.
+async function sides(page: Page, selector: string): Promise<number[]>
+{
+	const box = (await page.locator(selector).boundingBox())!;
+	return [Math.round(box.x), Math.round(box.x + box.width)];
+}
+
 test("a 2-player game against the computer takes a move and answers it on the board the site opens with", async ({
 	page,
 }) =>
@@ -50,6 +57,8 @@ test("a 2-player game against the computer takes a move and answers it on the bo
 		await expect(page.locator(hidden)).toBeHidden();
 	for (const shown of ["#board", "#status", "#skip", "#undo", "#hint", ".seg.views", "#rotL", "#menu"])
 		await expect(page.locator(shown)).toBeVisible();
+	// The buttons above the board span exactly the board.
+	expect(await sides(page, "header .tools")).toStrictEqual(await sides(page, "main .tray"));
 	await expect(page.locator("#verdict")).toHaveText("Draw with perfect play");
 	// The red L on B C G K moves to C G K L, which keeps the game a draw, so the computer cannot win at once.
 	await swipe(page, "#board", [2, 6, 10, 11], 4);
@@ -74,6 +83,9 @@ test("a 2-player game against the computer takes a move and answers it on the bo
 	await page.locator("#menu").click();
 	await expect(page).toHaveURL(/#menu$/);
 	for (const shown of ["header h1", ".settings", "#play", "#lose"]) await expect(page.locator(shown)).toBeVisible();
+	// The pickers above the settings card share its edges.
+	for (const picker of [".seg.players", ".seg.variants", ".seg.pieces", "#play"])
+		expect(await sides(page, `header ${picker}`)).toStrictEqual(await sides(page, "main .panel"));
 	for (const hidden of ["#menu", "#board", "#status", "#undo", ".seg.views"])
 		await expect(page.locator(hidden)).toBeHidden();
 	await page.locator("#play").click();
@@ -84,6 +96,31 @@ test("a 2-player game against the computer takes a move and answers it on the bo
 	await page.locator("#newGame").click();
 	await expect(page.locator("#board")).toBeVisible();
 	await expect(page.locator("#codeNow")).toHaveText("C5 N1 AP");
+	// A finished game: the result card spans the board, and everything in it lines up with the card's two inner edges.
+	await page.locator("#menu").click();
+	await page.locator("#codeIn").fill("P7 K7 CH");
+	await page.locator("#codePlay").click();
+	await expect(page.locator("#result > b")).toHaveText("Computer wins");
+	const [left, right] = await sides(page, "main .tray");
+	expect(
+		{
+			card: await sides(page, "#result"),
+			headline: (await sides(page, "#result > b"))[0],
+			row: await sides(page, "#result .row"),
+			firstButton: (await sides(page, "#seeWays"))[0],
+			lastButton: (await sides(page, "#reviewTree"))[1],
+		},
+	).toStrictEqual(
+		{
+			card: [left, right],
+			headline: left! + 20,
+			row: [left! + 20, right! - 20],
+			firstButton: left! + 20,
+			lastButton: right! - 20,
+		},
+	);
+	const panel = await sides(page, "main .panel");
+	expect((await sides(page, "#redo"))[1]).toBe(panel[1]! - 20);
 	expect(errors).toStrictEqual([]);
 });
 
@@ -106,6 +143,11 @@ test("switching to 4 players shows the battle board with four L's and four block
 	await expect.poll(async () => page.locator("svg#qboard rect").count()).toBeGreaterThanOrEqual(36);
 	await page.locator("#play").click();
 	await expect(page.locator("#quad")).toBeVisible();
+	expect(await sides(page, "header .tools")).toStrictEqual(await sides(page, "#quad .tray"));
+	// The panel starts as far below the buttons as it does in a 2-player game.
+	const tools = (await page.locator("header .tools").boundingBox())!,
+		panel = (await page.locator("#quad .panel").boundingBox())!;
+	expect(Math.round(panel.y - tools.y - tools.height)).toBe(14);
 	for (const hidden of ["#qload", "#quad .colors", "#quad .qrules", ".qguide", "#qnew"])
 		await expect(page.locator(hidden)).toBeHidden();
 	for (const shown of ["#qboard", "#qskip", "#qundo", "#qredo", "#qscore"])

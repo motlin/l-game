@@ -103,20 +103,22 @@ export function corner(
 
 const f = (v: number): number => Number(v.toFixed(1));
 // An SVG path around a piece with rounded corners: inset ins from the square edges, with radius ro on outer corners
-// and ri on inner ones. A piece in several parts gets one closed path for each.
-export function LPATH(cells: number[], N: number, cs = 100, ins = 12, ro = 17, ri = 8): string
+// and ri on inner ones. A piece in several parts gets one closed path for each. Sides that face along drop, the offset of
+// a thick piece's lower edge, are inset by that much more, so the piece and its edge together keep the same inset all round.
+export function LPATH(cells: number[], N: number, cs = 100, ins = 12, ro = 17, ri = 8, drop = [0, 0]): string
 {
 	const parts = COMPS(cells, N);
-	if (parts.length > 1) return parts.map((p) => LPATH(p, N, cs, ins, ro, ri)).join("");
+	if (parts.length > 1) return parts.map((p) => LPATH(p, N, cs, ins, ro, ri, drop)).join("");
 	const pts = outlinePoints(cells, N);
+	const inset = (normal: number[]): number => ins + Math.max(0, -normal[0]! * drop[0]! - normal[1]! * drop[1]!);
 	const n = pts.length,
 		V = pts.map((p, i) =>
 		{
 			const {d1, d2, cv} = corner(pts[(i - 1 + n) % n]!, p, pts[(i + 1) % n]!);
 			const n1 = [-d1[1]!, d1[0]!],
 				n2 = [-d2[1]!, d2[0]!],
-				x = p[0]! * cs + ins * (n1[0]! + n2[0]!),
-				y = p[1]! * cs + ins * (n1[1]! + n2[1]!);
+				x = p[0]! * cs + inset(n1) * n1[0]! + inset(n2) * n2[0]!,
+				y = p[1]! * cs + inset(n1) * n1[1]! + inset(n2) * n2[1]!;
 			return {
 				x,
 				y,

@@ -3,7 +3,7 @@ import {qCode, qFmt, qParse, START_L, PL} from "../../src/game/battle/rules.ts";
 import {createBoard, fmtCode, type Position, type Side} from "../../src/game/classic/rules.ts";
 import {solve} from "../../src/game/classic/solver.ts";
 import {describeVerdict, outcome} from "../../src/game/classic/verdict.ts";
-import {fitsPiece} from "../../src/game/geometry.ts";
+import {fitsPiece, LPATH} from "../../src/game/geometry.ts";
 import {glossBars} from "../../src/game/lacquer.ts";
 import {Redo} from "../../src/game/redo.ts";
 
@@ -392,26 +392,26 @@ describe("the gloss on a lacquered piece", () =>
 				topRowOfTwo: [
 					{
 						x: 125,
-						y: 21,
+						y: 25,
 						width: 150,
 					},
 				],
 				topRowOfOne: [
 					{
 						x: 125,
-						y: 121,
+						y: 125,
 						width: 50,
 					},
 				],
 				splitInTwo: [
 					{
 						x: 25,
-						y: 21,
+						y: 25,
 						width: 150,
 					},
 					{
 						x: 525,
-						y: 521,
+						y: 525,
 						width: 50,
 					},
 				],
@@ -432,5 +432,17 @@ describe("swiping a piece", () =>
 		expect(
 			[[0], [8, 9], [0, 4, 8], [0, 4, 8, 12], [0, 5]].map((cells) => fitsPiece(cells, placements)),
 		).toStrictEqual([true, true, true, false, false]);
+	});
+});
+
+describe("the outline of a piece with a thick edge", () =>
+{
+	it("stops short by the edge's depth on the side the edge hangs from, so the whole piece is centered", () =>
+	{
+		// One square, inset 10, with square corners: its edge hangs 6 below, or 6 to the right once the board turns.
+		expect([LPATH([0], 4, 100, 10, 0, 0, [0, 6]), LPATH([0], 4, 100, 10, 0, 0, [6, 0])]).toStrictEqual([
+			"M10 10Q10 10 10 10L90 10Q90 10 90 10L90 84Q90 84 90 84L10 84Q10 84 10 84Z",
+			"M10 10Q10 10 10 10L84 10Q84 10 84 10L84 90Q84 90 84 90L10 90Q10 90 10 90Z",
+		]);
 	});
 });
