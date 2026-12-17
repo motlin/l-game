@@ -9,6 +9,7 @@ import {getItem, setItem} from "../storage.ts";
 import {NAMES_RESET, view, VIEW_CHANGED} from "../view.ts";
 import {crackTile, crown, crownMini, CW, D, setTurn, statue, stoneFloor, xy} from "./art.ts";
 import {drawGuide, drawTraps, drawWeak} from "./guide.ts";
+import {closeMenu} from "../screen.ts";
 import
 {
 	BY,
@@ -1773,7 +1774,7 @@ export function initBattle(): void
 	$("#qload").addEventListener("submit", (e) =>
 	{
 		e.preventDefault();
-		loadCode($as("#qcodeIn", HTMLInputElement).value);
+		if (loadCode($as("#qcodeIn", HTMLInputElement).value)) closeMenu();
 	});
 	$("#qcopy").addEventListener("click", () =>
 	{

@@ -8,7 +8,7 @@ import {initVariant} from "./game/variant.ts";
 import {registerServiceWorker} from "./pwa/register.ts";
 
 // Boots the page in the order its inline scripts ran: the piece's wording, the error bar, the 2-player game, the
-// battle and the view controls, Moving Tiles, the header, and the setup and play screens. Each part starts on its own, as each script did, so a
+// battle and the view controls, Moving Tiles, the header, and the play and menu screens. Each part starts on its own, as each script did, so a
 // failure in one leaves the others working and shows in the error bar.
 initVariant();
 initErrorBar();

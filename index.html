@@ -24,27 +24,24 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="/src/styles/game.css">
-</head><body>
-<header class="band"><h1 class="setup">The L Game</h1><p class="setup">Edward de Bono's two-player game of blocking, from his 1967 book <i>The Five-Day Course in Thinking</i>.</p><div class="seg players setup" role="group" aria-label="How many players"><label><input class="qx" type="radio" name="players" value="2" checked><span>2 players</span></label><label><input class="qx" type="radio" name="players" value="4"><span>4 players</span></label></div><div class="seg variants setup" role="group" aria-label="Variant"><label><input class="qx" type="radio" name="variant" value="c" checked><span>Classic</span></label><label><input class="qx" type="radio" name="variant" value="t"><span>Moving Tiles</span></label></div><div class="seg pieces keepL setup" role="group" aria-label="Which piece"><label><input class="qx" type="radio" name="piece" value="L"><span>L game</span></label><label><input class="qx" type="radio" name="piece" value="T"><span>T game</span></label><label><input class="qx" type="radio" name="piece" value="LT"><span>L vs T</span></label></div><div class="seg views"><label><input class="qx" type="radio" name="v3" value="2"><span>Top view (2D)</span></label><label><input class="qx" type="radio" name="v3" value="3"><span>Corner view (3D)</span></label></div><div class="rotbtns" role="group" aria-label="Turn the board"><button id="rotL" aria-label="Turn the board left" title="Turn the board left">⟲</button><button id="rotR" aria-label="Turn the board right" title="Turn the board right">⟳</button></div><div class="screenbtns"><button class="main setup" id="play">Play ▶</button><button class="playonly" id="menu" aria-label="Back to the menu and settings">☰ Menu</button></div></header>
+</head><body data-screen="play">
+<header class="band"><h1 class="setup">The L Game</h1><p class="setup">Edward de Bono's two-player game of blocking, from his 1967 book <i>The Five-Day Course in Thinking</i>.</p><div class="seg players setup" role="group" aria-label="How many players"><label><input class="qx" type="radio" name="players" value="2" checked><span>2 players</span></label><label><input class="qx" type="radio" name="players" value="4"><span>4 players</span></label></div><div class="seg variants setup" role="group" aria-label="Variant"><label><input class="qx" type="radio" name="variant" value="c" checked><span>Classic</span></label><label><input class="qx" type="radio" name="variant" value="t"><span>Moving Tiles</span></label></div><div class="seg pieces keepL setup" role="group" aria-label="Which piece"><label><input class="qx" type="radio" name="piece" value="L"><span>L game</span></label><label><input class="qx" type="radio" name="piece" value="T"><span>T game</span></label><label><input class="qx" type="radio" name="piece" value="LT"><span>L vs T</span></label></div><div class="seg views playonly"><label><input class="qx" type="radio" name="v3" value="2"><span>Top view (2D)</span></label><label><input class="qx" type="radio" name="v3" value="3"><span>Corner view (3D)</span></label></div><div class="rotbtns playonly" role="group" aria-label="Turn the board"><button id="rotL" aria-label="Turn the board left" title="Turn the board left">⟲</button><button id="rotR" aria-label="Turn the board right" title="Turn the board right">⟳</button></div><div class="screenbtns"><button class="main setup" id="play">Play ▶</button><button class="playonly" id="menu" aria-label="Back to the menu and settings">☰ Menu</button></div></header>
 <main class="band game cl">
-  <div><div class="coach" id="coach" hidden></div><div class="verdict" id="verdict" hidden aria-live="polite"></div><div class="odds" id="oddsC" hidden aria-label="Chances of winning"></div><div class="tray"><svg id="board" viewBox="0 0 400 400" aria-label="L game board"></svg>
+  <div class="playonly"><div class="coach" id="coach" hidden></div><div class="verdict" id="verdict" hidden aria-live="polite"></div><div class="odds" id="oddsC" hidden aria-label="Chances of winning"></div><div class="tray"><svg id="board" viewBox="0 0 400 400" aria-label="L game board"></svg>
   </div>
   <div class="result" id="result"></div>
   </div>
   <aside class="panel">
-    <div class="turn"><div class="chip" id="chip"></div><h2 id="status">Red to move</h2></div>
-    <p id="instr"></p>
-    <div class="row">
+    <div class="turn playonly"><div class="chip" id="chip"></div><h2 id="status">Red to move</h2></div>
+    <p class="playonly" id="instr"></p>
+    <div class="row playonly">
       <button class="main" id="again" hidden>Play again</button>
       <button class="main" id="skip">End turn</button>
       <button class="ur" id="undo" aria-label="Undo" title="Undo">↶</button>
       <button class="ur" id="redo" aria-label="Redo" title="Redo">↷</button>
       <button id="hint">Hint</button>
     </div>
-    <div class="an setup"><label><input type="checkbox" id="anOn"> Show who wins with perfect play</label>
-      <label style="margin-top:8px"><input type="checkbox" id="lookOn"> Show wins to look for</label><div id="lookBox" hidden></div></div>
-    <div class="pcode setup"><div><small>Position code</small><b id="codeNow" title="Select to copy">C5 N1 AP</b></div><button id="codeCopy">Copy</button></div>
-    <p class="muted setup" id="codeMsg" style="margin:-8px 0 0;font-size:13px"></p>
+    <div class="an playonly" id="lookBox" hidden></div>
     <div class="settings setup">
       <fieldset><legend>Opponent</legend><div class="seg"><label><input type="radio" name="mode" value="cpu" checked><span>Computer</span></label><label><input type="radio" name="mode" value="pvp"><span>Two players</span></label></div></fieldset>
       <fieldset id="pvpSet" hidden><legend>Who goes first</legend><div class="row" style="margin:0"><button type="button" id="swapP">⇄ Swap players</button></div><label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="randFirst"> Pick who goes first at random each game</label><p class="muted" id="firstTxt" style="margin:6px 0 0;font-size:14px"></p></fieldset>
@@ -59,28 +56,32 @@
       <div class="score" id="score"></div>
       <div class="row"><button id="newGame">New game</button><button id="howBtn">How to play</button><button id="treeOpen">Move tree</button></div>
     </div>
+    <div class="an setup"><label><input type="checkbox" id="anOn"> Show who wins with perfect play</label>
+      <label style="margin-top:8px"><input type="checkbox" id="lookOn"> Show wins to look for</label></div>
+    <div class="pcode setup"><div><small>Position code</small><b id="codeNow" title="Select to copy">C5 N1 AP</b></div><button id="codeCopy">Copy</button></div>
+    <p class="muted setup" id="codeMsg" style="margin:-8px 0 0;font-size:13px"></p>
   </aside>
 </main>
 <section class="band qd" id="quad" hidden>
   <div class="game qgame">
-    <div><div class="odds" id="oddsQ" hidden aria-label="Chances of winning"></div><div class="tray"><svg id="qboard" viewBox="0 0 600 600" aria-label="4-player L game board"></svg></div><div class="result" id="qres"></div></div>
+    <div class="playonly"><div class="odds" id="oddsQ" hidden aria-label="Chances of winning"></div><div class="tray"><svg id="qboard" viewBox="0 0 600 600" aria-label="4-player L game board"></svg></div><div class="result" id="qres"></div></div>
     <aside class="panel">
-      <div class="turn"><div class="chip" id="qchip"></div><h2 id="qstatus"></h2></div>
-      <p id="qinstr"></p>
-      <p class="qnews" id="qnews" hidden></p>
-      <p class="qfloor" id="qfloor"></p>
-      <div class="row"><button class="main" id="qskip">End turn</button><button class="ur" id="qundo" aria-label="Undo" title="Undo">↶</button><button class="ur" id="qredo" aria-label="Redo" title="Redo">↷</button><button id="qend">End match</button></div>
-      <p class="qwarn" id="qwarn" hidden></p>
-      <div class="qscore" id="qscore" aria-label="Checkmates"></div>
-      <div class="pcode setup"><div><small>Position code</small><b id="qcodeNow" class="qcode"></b></div><button id="qcopy">Copy</button></div>
-      <form class="qload setup" id="qload"><input id="qcodeIn" autocomplete="off" spellcheck="false" placeholder="Paste a code to load" aria-label="4-player position code"><button type="submit">Load</button></form>
-      <p class="muted qmsg setup" id="qcodeMsg"></p>
+      <div class="turn playonly"><div class="chip" id="qchip"></div><h2 id="qstatus"></h2></div>
+      <p class="playonly" id="qinstr"></p>
+      <p class="qnews playonly" id="qnews" hidden></p>
+      <p class="qfloor playonly" id="qfloor"></p>
+      <div class="row playonly"><button class="main" id="qskip">End turn</button><button class="ur" id="qundo" aria-label="Undo" title="Undo">↶</button><button class="ur" id="qredo" aria-label="Redo" title="Redo">↷</button><button id="qend">End match</button></div>
+      <p class="qwarn playonly" id="qwarn" hidden></p>
+      <div class="qscore playonly" id="qscore" aria-label="Checkmates"></div>
       <details class="colors setup"><summary aria-label="Edit players"><span class="chips" id="qchips"></span><span class="stxt"><span id="qsumTxt"></span><small id="qsumSub"></small></span><span class="chev" aria-hidden="true"></span></summary>
         <div class="cbody"><div id="qseats"></div>
           <button id="qcolReset" style="margin:2px 0 10px">Reset colors</button>
           <fieldset><legend>Computer strength</legend><div class="seg"><label><input class="qx" type="radio" name="qlevel" value="easy"><span>Easy</span></label><label><input class="qx" type="radio" name="qlevel" value="fair"><span>Fair</span></label><label><input class="qx" type="radio" name="qlevel" value="hard"><span>Hard</span></label></div></fieldset></div></details>
       <label class="hamtgl setup"><input type="checkbox" role="switch" id="qham"> <span><b>🔨 Hammers</b></span></label>
       <div class="row"><button class="setup" id="qnew">New match</button><button id="qagain" hidden></button></div>
+      <div class="pcode setup"><div><small>Position code</small><b id="qcodeNow" class="qcode"></b></div><button id="qcopy">Copy</button></div>
+      <form class="qload setup" id="qload"><input id="qcodeIn" autocomplete="off" spellcheck="false" placeholder="Paste a code to load" aria-label="4-player position code"><button type="submit">Load</button></form>
+      <p class="muted qmsg setup" id="qcodeMsg"></p>
     </aside>
   </div>
   <div class="qrules setup">
@@ -202,15 +203,15 @@
 </div></div>
 <section class="band mt" id="mtiles" hidden>
   <div class="game qgame">
-    <div><div class="odds" id="oddsM" hidden aria-label="Chances of winning"></div><div class="tray"><svg id="mtboard" aria-label="Moving Tiles board"></svg></div><div class="result" id="mtres"></div></div>
+    <div class="playonly"><div class="odds" id="oddsM" hidden aria-label="Chances of winning"></div><div class="tray"><svg id="mtboard" aria-label="Moving Tiles board"></svg></div><div class="result" id="mtres"></div></div>
     <aside class="panel">
-      <div class="turn"><div class="chip" id="mtchip"></div><h2 id="mtstatus"></h2></div>
-      <p id="mtinstr"></p>
-      <p class="qnews" id="mtnews" hidden></p>
-      <p class="qfloor" id="mtfloor"></p>
-      <div class="row"><button class="main" id="mtskip">End turn</button><button class="ur" id="mtundo" aria-label="Undo" title="Undo">↶</button><button class="ur" id="mtredo" aria-label="Redo" title="Redo">↷</button><button id="mtend">End match</button></div>
-      <div class="qscore" id="mtscore"></div>
-      <div class="setup" id="mtseats"></div>
+      <div class="turn playonly"><div class="chip" id="mtchip"></div><h2 id="mtstatus"></h2></div>
+      <p class="playonly" id="mtinstr"></p>
+      <p class="qnews playonly" id="mtnews" hidden></p>
+      <p class="qfloor playonly" id="mtfloor"></p>
+      <div class="row playonly"><button class="main" id="mtskip">End turn</button><button class="ur" id="mtundo" aria-label="Undo" title="Undo">↶</button><button class="ur" id="mtredo" aria-label="Redo" title="Redo">↷</button><button id="mtend">End match</button></div>
+      <div class="qscore playonly" id="mtscore"></div>
+      <details class="colors setup"><summary><span class="stxt"><span>Players</span><small>Tap to change names, colors and who plays</small></span><span class="chev" aria-hidden="true"></span></summary><div class="cbody" id="mtseats"></div></details>
       <fieldset class="setup"><legend>Computer strength</legend><div class="seg"><label><input class="qx" type="radio" name="mtlevel" value="easy"><span>Easy</span></label><label><input class="qx" type="radio" name="mtlevel" value="fair"><span>Fair</span></label><label><input class="qx" type="radio" name="mtlevel" value="hard"><span>Hard</span></label></div></fieldset>
       <label class="hamtgl setup"><input type="checkbox" role="switch" id="mtham"> <span><b>🔨 Hammers</b></span></label>
       <label class="hamtgl setup"><input type="checkbox" role="switch" id="mtnob"> <span><b>🚫 No blockers</b></span></label>
