@@ -64,6 +64,7 @@ import
 import {openTree, initTree, renderTree} from "./tree.ts";
 import {findTutPos, initTutorial, renderCoach, showIntro} from "./tutorial.ts";
 import {describeVerdict, outcome, type Verdict} from "./verdict.ts";
+import {openMenu} from "../screen.ts";
 
 // The 2-player game: the flow of a game, the computer player, hints, input on the board, and drawing it.
 
@@ -833,6 +834,7 @@ function renderPanel(t: Side, hum: boolean): void
 		});
 		document.getElementById("seeWays")?.addEventListener("click", () =>
 		{
+			openMenu();
 			renderLose();
 			const c = document.querySelector("#lose .nowbox") ?? $("#lose");
 			c.scrollIntoView(

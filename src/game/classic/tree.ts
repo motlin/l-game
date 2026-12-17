@@ -2,6 +2,7 @@ import {$, $$as, closest} from "../dom.ts";
 import {renderLose, setAskWay, type Way, wayOf, wayTag} from "./lose.ts";
 import {mini, miniInner} from "./mini.ts";
 import {fmtCode, other, type Side} from "./rules.ts";
+import {openMenu} from "../screen.ts";
 import
 {
 	after,
@@ -531,6 +532,7 @@ function showWay(w: Way | null): void
 	if (!w) return;
 	closeTree();
 	setAskWay(w);
+	openMenu();
 	renderLose();
 	const c = document.querySelector("#lose .nowbox") ?? $("#lose");
 	c.scrollIntoView(

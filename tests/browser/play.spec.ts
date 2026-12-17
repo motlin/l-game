@@ -30,19 +30,19 @@ async function swipe(page: Page, board: string, cells: number[], n: number): Pro
 	await page.mouse.up();
 }
 
-test("a 2-player game against the computer takes a move and answers it on the play screen", async ({page}) =>
+test("a 2-player game against the computer takes a move and answers it on the board the site opens with", async ({
+	page,
+}) =>
 {
 	const errors = await open(page);
 	await expect(page.locator("#codeNow")).toHaveText("C5 N1 AP");
-	await page.locator("#play").click();
-	await expect(page).toHaveURL(/#play$/);
 	for (const hidden of [
 		"header h1",
 		".seg.players",
 		"#play",
 		".settings",
 		"main .pcode",
-		".an",
+		".an.setup",
 		"#lose",
 		"#codes",
 		".rules",
@@ -70,16 +70,27 @@ test("a 2-player game against the computer takes a move and answers it on the pl
 	await page.locator("#redo").click();
 	await expect(page.locator("#codeNow")).toHaveText(played!);
 	await expect(page.locator("#redo")).toBeDisabled();
+	// The menu has every setting and rule but no board, so there is one place to play; the game waits there.
 	await page.locator("#menu").click();
-	await expect(page).not.toHaveURL(/#play$/);
+	await expect(page).toHaveURL(/#menu$/);
 	for (const shown of ["header h1", ".settings", "#play", "#lose"]) await expect(page.locator(shown)).toBeVisible();
-	await expect(page.locator("#menu")).toBeHidden();
+	for (const hidden of ["#menu", "#board", "#status", "#undo", ".seg.views"])
+		await expect(page.locator(hidden)).toBeHidden();
+	await page.locator("#play").click();
+	await expect(page).not.toHaveURL(/#menu$/);
+	await expect(page.locator("#board")).toBeVisible();
+	await expect(page.locator("#codeNow")).toHaveText(played!);
+	await page.locator("#menu").click();
+	await page.locator("#newGame").click();
+	await expect(page.locator("#board")).toBeVisible();
+	await expect(page.locator("#codeNow")).toHaveText("C5 N1 AP");
 	expect(errors).toStrictEqual([]);
 });
 
 test("switching to 4 players shows the battle board with four L's and four blockers", async ({page}) =>
 {
 	const errors = await open(page);
+	await page.locator("#menu").click();
 	await page
 		.getByText(
 			"4 players",
@@ -94,7 +105,7 @@ test("switching to 4 players shows the battle board with four L's and four block
 	await expect(page.locator("#qcodeNow")).toHaveText("1 B41 C23 E35 D57 A1 A6 F1 F6");
 	await expect.poll(async () => page.locator("svg#qboard rect").count()).toBeGreaterThanOrEqual(36);
 	await page.locator("#play").click();
-	await expect(page).toHaveURL(/#play$/);
+	await expect(page.locator("#quad")).toBeVisible();
 	for (const hidden of ["#qload", "#quad .colors", "#quad .qrules", ".qguide", "#qnew"])
 		await expect(page.locator(hidden)).toBeHidden();
 	for (const shown of ["#qboard", "#qskip", "#qundo", "#qredo", "#qscore"])
@@ -125,6 +136,7 @@ test("switching to 4 players shows the battle board with four L's and four block
 test("switching to the T game reloads as the T game with its own opening", async ({page}) =>
 {
 	const errors = await open(page);
+	await page.locator("#menu").click();
 	await page
 		.getByText(
 			"T game",
@@ -133,7 +145,10 @@ test("switching to the T game reloads as the T game with its own opening", async
 			},
 		)
 		.click();
+	// The reload stays on the menu, and Play leads to the T game's board.
 	await expect(page.locator("header h1")).toHaveText("The T Game");
+	await page.locator("#play").click();
+	await expect(page.locator("#board")).toBeVisible();
 	await expect(page).toHaveTitle("The T Game");
 	await expect(page.locator("#codeNow")).toHaveText("B3 K3 P1");
 	await expect(page.locator("#status")).toHaveText("Your move: place the T");
