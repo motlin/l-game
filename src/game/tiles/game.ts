@@ -1,7 +1,7 @@
 import {HAMMER, HB, HBREAK, ODDS, type OddsItem} from "../art.ts";
 import {$, $$as, $as, cleanName, parseJSON} from "../dom.ts";
 import {CONN, DMAP, fitsPiece, GENPL, keyOf, LPATH, type Placements} from "../geometry.ts";
-import {lacquerDefs, lacquerDisc, lacquerPiece, square, well} from "../lacquer.ts";
+import {cross, dashedSquare, lacquerDefs, lacquerDisc, lacquerPiece, square, well} from "../lacquer.ts";
 import {type IsoBoard, cellAt as isoCellAt, render as isoRender} from "../iso.ts";
 import {L_SHAPE, PIECE, T_SHAPE} from "../piece.ts";
 import {Redo} from "../redo.ts";
@@ -1745,11 +1745,11 @@ function render(): void
 				lifted = q === p && S.phase === "L" && hum && sel.length > 0,
 				gone = !S.alive[q];
 			if (gone && NP === 2)
-				s += `<g>${lacquerPiece("mb", String(q), colors[q]!, cs.map(D), G)}${cs
+				s += `<g class="stuck">${lacquerPiece("mb", String(q), colors[q]!, cs.map(D), G)}${cs
 					.map((c) =>
 					{
 						const [x, y] = xy(c);
-						return `<g class="pulse" stroke="#fff" stroke-width="7" stroke-linecap="round"><line x1="${x + 27}" y1="${y + 27}" x2="${x + 73}" y2="${y + 73}"/><line x1="${x + 73}" y1="${y + 27}" x2="${x + 27}" y2="${y + 73}"/></g>`;
+						return cross(x, y);
 					})
 					.join("")}</g>`;
 			else if (gone)
@@ -1801,7 +1801,14 @@ function render(): void
 		for (const c of sel)
 		{
 			const [x, y] = xy(c);
-			s += `<rect x="${x + 14}" y="${y + 14}" width="72" height="72" rx="14" fill="${COLS[p]}" fill-opacity=".35" stroke="${COLS[p]}" stroke-width="4" stroke-dasharray="10 6"/>`;
+			s += dashedSquare(
+				x,
+				y,
+				14,
+				10,
+				6,
+				`fill="${COLS[p]}" fill-opacity=".35" stroke="${COLS[p]}" stroke-width="4"`,
+			);
 		}
 		if (!S.over && S.phase === "L" && !busy && !sel.length)
 			s += `<path d="${LPATH(PL(S.L[p]!).map(D), G, 100, 4, 21, 10)}" fill="none" stroke="${COLS[p]}" stroke-width="4" opacity=".9"/>`;
@@ -1888,7 +1895,7 @@ function renderPanel(p: number, hum: boolean): void
 					: S.ended
 						? "<b>Match ended early.</b>"
 						: "<b>Shared win.</b>") +
-			'<div class="row" style="justify-content:center;margin-top:8px"><button class="main" id="mtagain">Play again</button></div>';
+			'<div class="row"><button class="main" id="mtagain">Play again</button></div>';
 		$("#mtagain").addEventListener("click", newMatch);
 	}
 }

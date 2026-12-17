@@ -1,7 +1,7 @@
 import {HAMMER, HB, HBREAK, ODDS, type OddsItem} from "../art.ts";
 import {$, $$as, $as, cleanName, copyCode, parseJSON} from "../dom.ts";
 import {CONN, DMAP, fitsPiece, keyOf, LPATH} from "../geometry.ts";
-import {lacquerDefs, lacquerDisc, lacquerPiece, square, well} from "../lacquer.ts";
+import {dashedRing, dashedSquare, lacquerDefs, lacquerDisc, lacquerPiece, square, well} from "../lacquer.ts";
 import {type IsoBoard, cellAt as isoCellAt, render as isoRender} from "../iso.ts";
 import {PIECE} from "../piece.ts";
 import {Redo} from "../redo.ts";
@@ -1357,13 +1357,13 @@ function render(): void
 	if (lastB)
 	{
 		const [x, y] = xy(lastB.from);
-		s += `<circle cx="${x + 50}" cy="${y + 50}" r="22" fill="none" stroke="#8a7357" stroke-width="3" stroke-dasharray="6 6"/>`;
+		s += dashedRing(x, y);
 	}
 	if (lastL)
 		for (const c of PL[lastL.j]!)
 		{
 			const [x, y] = xy(c);
-			s += `<rect x="${x + 16}" y="${y + 16}" width="68" height="68" rx="14" fill="none" stroke="${COLS[lastL.p]}" stroke-width="3" stroke-dasharray="6 6" opacity=".75"/>`;
+			s += dashedSquare(x, y, 16, 6, 6, `fill="none" stroke="${COLS[lastL.p]}" stroke-width="3" opacity=".75"`);
 		}
 	for (const hc of HAMS())
 	{
@@ -1405,7 +1405,7 @@ function render(): void
 	for (const c of sel)
 	{
 		const [x, y] = xy(c);
-		s += `<rect x="${x + 14}" y="${y + 14}" width="72" height="72" rx="14" fill="${COLS[p]}" fill-opacity=".35" stroke="${COLS[p]}" stroke-width="4" stroke-dasharray="10 6"/>`;
+		s += dashedSquare(x, y, 14, 10, 6, `fill="${COLS[p]}" fill-opacity=".35" stroke="${COLS[p]}" stroke-width="4"`);
 	}
 	if (!S.over && S.phase === "L" && !busy)
 		s += `<path d="${LPATH(PL[S.L[p]!]!.map(D), N, 100, 4, 21, 10)}" fill="none" stroke="${COLS[p]}" stroke-width="4" opacity=".9"/>`;
@@ -1638,7 +1638,7 @@ function renderPanel(p: number, hum: boolean): void
 					: W.length
 						? `<b>${W.map(nm).join(" and ")} share the win</b>: their L's turned to stone at the same moment.`
 						: `<b>Match ended early.</b> Nobody wins; ${aliveList().length} L's were still in play.`;
-		res.innerHTML = `${head}<div class="qfinal">${st.map((q, i) => `<span>${i + 1}. ${nm(q)}: ${S.pts[q]} checkmate${S.pts[q] === 1 ? "" : "s"}${S.hc?.[q] ? `, ${S.hc[q]} hammer${S.hc[q] === 1 ? "" : "s"}` : ""}${S.alive[q] ? "" : " (statue)"}</span>`).join("")}</div><div class="row" style="justify-content:center;margin-top:8px"><button class="main" id="qagain2">Play again</button></div>`;
+		res.innerHTML = `${head}<div class="qfinal">${st.map((q, i) => `<span>${i + 1}. ${nm(q)}: ${S.pts[q]} checkmate${S.pts[q] === 1 ? "" : "s"}${S.hc?.[q] ? `, ${S.hc[q]} hammer${S.hc[q] === 1 ? "" : "s"}` : ""}${S.alive[q] ? "" : " (statue)"}</span>`).join("")}</div><div class="row"><button class="main" id="qagain2">Play again</button></div>`;
 		$("#qagain2").addEventListener("click", newMatch);
 	}
 }

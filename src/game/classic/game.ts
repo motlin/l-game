@@ -1,7 +1,19 @@
 import {ODDS} from "../art.ts";
 import {$, $$as, $as, parseJSON} from "../dom.ts";
 import {DMAP, fitsPiece, LPATH} from "../geometry.ts";
-import {DISC_RADIUS, lacquerDefs, lacquerDisc, lacquerPiece, square, tint, well} from "../lacquer.ts";
+import
+{
+	cross,
+	dashedRing,
+	dashedSquare,
+	DISC_RADIUS,
+	lacquerDefs,
+	lacquerDisc,
+	lacquerPiece,
+	square,
+	tint,
+	well,
+} from "../lacquer.ts";
 import {type IsoBoard, cellAt as isoCellAt, render as isoRender} from "../iso.ts";
 import {Redo} from "../redo.ts";
 import {removeItem, setItem} from "../storage.ts";
@@ -546,7 +558,7 @@ function render(): void
 	if (lastN)
 	{
 		const [x, y] = xy(lastN.from);
-		s += `<circle cx="${x + 50}" cy="${y + 50}" r="22" fill="none" stroke="#8a7357" stroke-width="3" stroke-dasharray="6 6"/>`;
+		s += dashedRing(x, y);
 	}
 	if (lastL)
 	{
@@ -555,7 +567,7 @@ function render(): void
 			if (lastL.m & bit(c))
 			{
 				const [x, y] = xy(c);
-				s += `<rect x="${x + 16}" y="${y + 16}" width="68" height="68" rx="14" fill="none" stroke="${c2}" stroke-width="3" stroke-dasharray="6 6" opacity=".7"/>`;
+				s += dashedSquare(x, y, 16, 6, 6, `fill="none" stroke="${c2}" stroke-width="3" opacity=".7"`);
 			}
 	}
 	for (const p of ["R", "B"] as const)
@@ -569,7 +581,9 @@ function render(): void
 		s += drawL(
 			LS[G.L[p]]!,
 			p,
-			(lifted ? "ghost " : "") + (flashL === p && NOW - flashLT < 500 ? "flash" : ""),
+			(lifted ? "ghost " : "") +
+				(G.over && p !== G.over ? "stuck " : "") +
+				(flashL === p && NOW - flashLT < 500 ? "flash" : ""),
 			NOW - flashLT,
 		);
 	}
@@ -600,7 +614,7 @@ function render(): void
 	for (const c of sel)
 	{
 		const [x, y] = xy(c);
-		s += `<rect x="${x + 14}" y="${y + 14}" width="72" height="72" rx="14" fill="${fill}" fill-opacity=".35" stroke="${fill}" stroke-width="4" stroke-dasharray="10 6"/>`;
+		s += dashedSquare(x, y, 14, 10, 6, `fill="${fill}" fill-opacity=".35" stroke="${fill}" stroke-width="4"`);
 	}
 	if (hintMv)
 	{
@@ -619,7 +633,7 @@ function render(): void
 			if (m & bit(c))
 			{
 				const [x, y] = xy(c);
-				s += `<g class="pulse" stroke="#fff" stroke-width="7" stroke-linecap="round"><line x1="${x + 27}" y1="${y + 27}" x2="${x + 73}" y2="${y + 73}"/><line x1="${x + 73}" y1="${y + 27}" x2="${x + 27}" y2="${y + 73}"/></g>`;
+				s += cross(x, y);
 			}
 	}
 	if (HA)
@@ -827,14 +841,16 @@ function renderPanel(t: Side, hum: boolean): void
 	res.classList.toggle("on", !!G.over);
 	if (G.over)
 	{
-		let extra = "";
+		let extra = "",
+			seeWays = "";
 		const m = nowMatch();
 		if (m)
 		{
 			const locked = st.games.filter((g) => g.w).length < UNLOCK;
-			extra = `<div class="rnow">${mini(posKey(m.P), null)}<div>${nowCaption(m)}${locked ? ` The full list of ways unlocks after ${UNLOCK} finished games.` : ""}<br><button id="seeWays">${locked ? "See the ways-to-lose panel" : "See it among all the ways"}</button></div></div>`;
+			extra = `<div class="rnow">${mini(posKey(m.P), null)}<div>${nowCaption(m)}${locked ? ` The full list of ways unlocks after ${UNLOCK} finished games.` : ""}</div></div>`;
+			seeWays = `<button id="seeWays">${locked ? "See the ways-to-lose panel" : "See it among all the ways"}</button>`;
 		}
-		res.innerHTML = `<b>${opt.mode === "cpu" ? (G.over === opt.human ? "You win!" : "Computer wins") : `${NAME[G.over]} wins!`}</b> ${NAME[other(G.over)]}'s L (marked ✕) has no legal square to move to.${extra}<div class="row" style="justify-content:center;margin-top:8px"><button id="reviewTree">Review in the move tree</button></div>`;
+		res.innerHTML = `<b>${opt.mode === "cpu" ? (G.over === opt.human ? "You win!" : "Computer wins") : `${NAME[G.over]} wins!`}</b> ${NAME[other(G.over)]}'s L (marked ✕) has no legal square to move to.${extra}<div class="row">${seeWays}<button id="reviewTree">Review in the move tree</button></div>`;
 		$("#reviewTree").addEventListener("click", () =>
 		{
 			openTree();
