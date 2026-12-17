@@ -10,7 +10,7 @@ export const board = createBoard(PIECE);
 export const {LS, LIDX, SHP, NL, BSL, LT, ONE, key, sid, STD, lCells, posCode, rotP} = board;
 export const parseCode = (s: string | undefined): Parsed => board.parseCode(s);
 
-export interface Options
+interface Options
 {
 	mode: string;
 	level: string;

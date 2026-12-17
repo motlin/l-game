@@ -1,7 +1,7 @@
 // Board geometry shared by every game: piece placements, outlines and connectivity on an N x N board, where square c
 // sits at row floor(c / N), column c % N.
 
-export type Shape = [number, number][];
+type Shape = [number, number][];
 
 // Turns a square index a quarter turn clockwise k times on an N x N board.
 export function DMAP(c: number, N: number, k: number): number
