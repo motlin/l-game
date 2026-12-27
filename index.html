@@ -92,8 +92,7 @@
       <p class="muted qmsg setup" id="qcodeMsg"></p>
     </aside>
   </div>
-  <div class="qrules setup">
-    <h2>4-player battle rules</h2>
+  <details class="fold qrules setup"><summary><div><h2>4-player battle rules</h2></div><span class="chev" aria-hidden="true"></span></summary>
     <ol>
       <li>The board is 6 by 6. Four players each own an L, and there are four black blockers that belong to nobody. The L's start locked together in the middle, each a quarter turn of the next, so the board itself favors nobody. Moving early is still an edge, so the first player rotates every match.</li>
       <li>Turns go clockwise. On your turn you must move your L to a new spot, then you may move one blocker to any empty square, same as the classic game.</li>
@@ -104,10 +103,49 @@
       <li><b>Optional hammers</b> (turn them on under the board): every 3 rounds (a round is one turn for every player) a hammer appears on an empty square (up to 3 at once), and one nobody picks up crumbles away after 5 rounds. Move your L onto it to pick it up. The next time you set your L down, it may cover one statue square, and that piece of the statue breaks away. Or it may cover squares of another player's L: each hammer breaks one square, as long as what's left of that L stays in one piece, so a piece shrinks to 3 squares, then 2, then 1. A smaller piece must keep its new shape, and it fits in more places, so it's harder to box in. Breaking a player's last square knocks them out of the game, which counts as a checkmate for the player with the hammer. A hammer can also smash a <b>blocker</b> your L lands on; the blocker drops back down on a random empty square. If your L lands on a hammer and something breakable in the same move, the hammer is picked up and used on it straight away, so that's never a dead end. A hammer on a tile that falls is lost.</li>
       <li class="ltonly"><b>L vs T teams:</b> players 1 and 3 are the L team (same color) and players 2 and 4 are the T team, taking turns L, T, L, T. Teammates can't break each other with hammers, and boxing in your own teammate scores nothing. A team wins when both players on the other team are out.</li>
     </ol>
-  </div>
+  </details>
   <div class="qguide setup">
-<div class="noT">
-    <h2>Manual: good and bad positions</h2>
+<details class="fold"><summary><div><h2>Position codes for 4 players</h2></div><span class="chev" aria-hidden="true"></span></summary>
+    <div class="qcg"><div id="qgridFig"></div><div>
+      <p style="margin-top:0">Any battle position fits in 21 characters (plus any holes and the score), like <b class="cd" id="qexCode"></b>. It works like the classic code, with chess-style squares.</p>
+      <ol>
+        <li><b>Squares:</b> a column letter A to F (left to right) and a row number 1 to 6 (top to bottom), so the top-left square is A1.</li>
+        <li><b>First character:</b> whose turn it is, 1 to 4.</li>
+        <li id="qcodeLi"><b>Next, four L's in player order</b>, three characters each: the corner square, then the same direction digit as the classic code. Stand on the corner facing along the long arm: up 1 or 2, right 3 or 4, down 5 or 6, left 7 or 8. Odd if the foot sticks out to your right, even if to your left. A <b>lowercase</b> letter means that L is a statue.</li>
+        <li><b>Last, the four blocker squares</b>, two characters each, in alphabetical order.</li>
+        <li><b>Holes (optional):</b> a / followed by the squares that have fallen away, once the floor has started collapsing. A statue loses any of its squares that are holes, so the code still describes crumbled statues exactly.</li>
+        <li><b>Stone floor (optional):</b> a ~ followed by the grey squares where part of a statue sank and became floor. Squares of a statue that are also listed here count as sunk, so they're gone from it.</li>
+        <li><b>Statue on stone (optional, rare):</b> a ^ followed by squares where a statue stands on top of stone floor (an L that turned to stone on a square another statue had sunk into). Example: <code>^ C3</code>.</li>
+        <li><b>Optional score:</b> a + and four digits for each player's checkmates, added once anyone has scored.</li>
+      </ol>
+      <p id="qexTxt"></p>
+    </div></div>
+</details>
+<details class="fold noT"><summary><div><h2>Strategy guide: 4-player battle</h2></div><span class="chev" aria-hidden="true"></span></summary>
+    <div class="qwin">
+      <h3>Is the 4-player game winnable?</h3>
+      <p><b>Checkmates happen in almost every match.</b> In 112 matches between computer players, all but one had at least one checkmate, and Hard players usually landed the first one within about 8 turns.</p>
+      <p><b>Being the last L standing: now guaranteed.</b> Without a time limit, not one of those matches got down to a single survivor: once two L's are left, careful play can dodge forever, like in the classic game. So after turn 10 the floor starts falling away, one tile per turn, until only one L can move.</p>
+      <p><b>Can anyone force a win? Nobody knows.</b> The classic game has 36,736 positions and is fully solved. This one has roughly 690 billion (about 172 billion board layouts, times four players who could be next), far too many to solve. And with three opponents, any lead can be ganged up on.</p>
+      <p><b>Turn order matters.</b> When Hard computers played each other (under an earlier most-checkmates rule), players 1 and 2 came out on top in 27 of 36 matches, even though the starting position is perfectly symmetric. So the first player now rotates every match.</p>
+    </div>
+    <div class="qcols">
+      <div><h3>Winning strategies</h3><ul>
+        <li><b>Take every checkmate you see.</b> Each one removes a rival and gets you closer to being the last L standing, and the crown marks you as the deadliest player still in play.</li>
+        <li><b>Target the leader, but only when it pays.</b> The crown holder has proven they can trap people, so they are the biggest threat. But when one computer hunted the leader all game, it came out on top 8 times in 36, no better than its fair share of 9: hunting dragged the leader down and helped everyone else. Squeeze the leader when the same move also sets up your own checkmate.</li>
+        <li><b>Use blockers to close the last exit.</b> 90% of trapped L's had a blocker touching them. Find the player with the fewest moves and drop a blocker into their last gap.</li>
+        <li><b>Turn people to stone where it hurts others.</b> A statue is a permanent wall. Trap someone far from your own L, ideally between your rivals.</li>
+      </ul></div>
+      <div><h3>Losing habits</h3><ul>
+        <li><b>Hugging the edge.</b> 76% of trapped L's touched an edge: half your exits are gone before anyone moves.</li>
+        <li><b>Parking next to a statue.</b> It never moves, so it is a wall you can never get back. 37% of trapped L's had one beside them.</li>
+        <li><b>Trusting the middle.</b> In the classic game the center is safe. Here it fills up with L's and statues, and 36% of trapped L's touched it. Look for open space, not just the center.</li>
+        <li><b>Leaving a blocker next to yourself.</b> Move it away when you can, or someone else will use it against you.</li>
+        <li><b>Wearing the crown carelessly.</b> It makes you everyone's target. When you are ahead, pick moves that keep the most places open for your L.</li>
+      </ul></div>
+    </div>
+</details>
+<details class="fold noT"><summary><div><h2>Manual: good and bad positions</h2></div><span class="chev" aria-hidden="true"></span></summary>
     <div class="qman">
       <h3>Why it's hard to beat three computers</h3>
       <p>You start with a 1-in-4 chance. When four Hard computers play each other, each seat wins about a quarter of the time. In test matches, a player at the Easy computer's level won 2 of 14 (14%) and went out first in 36%.</p>
@@ -136,51 +174,12 @@
     <h3>Weak positions from real matches</h3>
     <p class="muted">The Easy-level player's red L one round before it was boxed in. The dashed outline marks it.</p>
     <div class="qtraps" id="qweak"></div>
-    <h2>Strategy guide: 4-player battle</h2>
-    <div class="qwin">
-      <h3>Is the 4-player game winnable?</h3>
-      <p><b>Checkmates happen in almost every match.</b> In 112 matches between computer players, all but one had at least one checkmate, and Hard players usually landed the first one within about 8 turns.</p>
-      <p><b>Being the last L standing: now guaranteed.</b> Without a time limit, not one of those matches got down to a single survivor: once two L's are left, careful play can dodge forever, like in the classic game. So after turn 10 the floor starts falling away, one tile per turn, until only one L can move.</p>
-      <p><b>Can anyone force a win? Nobody knows.</b> The classic game has 36,736 positions and is fully solved. This one has roughly 690 billion (about 172 billion board layouts, times four players who could be next), far too many to solve. And with three opponents, any lead can be ganged up on.</p>
-      <p><b>Turn order matters.</b> When Hard computers played each other (under an earlier most-checkmates rule), players 1 and 2 came out on top in 27 of 36 matches, even though the starting position is perfectly symmetric. So the first player now rotates every match.</p>
-    </div>
-</div>
-    <h3>Position codes for 4 players</h3>
-    <div class="qcg"><div id="qgridFig"></div><div>
-      <p style="margin-top:0">Any battle position fits in 21 characters (plus any holes and the score), like <b class="cd" id="qexCode"></b>. It works like the classic code, with chess-style squares.</p>
-      <ol>
-        <li><b>Squares:</b> a column letter A to F (left to right) and a row number 1 to 6 (top to bottom), so the top-left square is A1.</li>
-        <li><b>First character:</b> whose turn it is, 1 to 4.</li>
-        <li id="qcodeLi"><b>Next, four L's in player order</b>, three characters each: the corner square, then the same direction digit as the classic code. Stand on the corner facing along the long arm: up 1 or 2, right 3 or 4, down 5 or 6, left 7 or 8. Odd if the foot sticks out to your right, even if to your left. A <b>lowercase</b> letter means that L is a statue.</li>
-        <li><b>Last, the four blocker squares</b>, two characters each, in alphabetical order.</li>
-        <li><b>Holes (optional):</b> a / followed by the squares that have fallen away, once the floor has started collapsing. A statue loses any of its squares that are holes, so the code still describes crumbled statues exactly.</li>
-        <li><b>Stone floor (optional):</b> a ~ followed by the grey squares where part of a statue sank and became floor. Squares of a statue that are also listed here count as sunk, so they're gone from it.</li>
-        <li><b>Statue on stone (optional, rare):</b> a ^ followed by squares where a statue stands on top of stone floor (an L that turned to stone on a square another statue had sunk into). Example: <code>^ C3</code>.</li>
-        <li><b>Optional score:</b> a + and four digits for each player's checkmates, added once anyone has scored.</li>
-      </ol>
-      <p id="qexTxt"></p>
-    </div></div>
-<div class="noT">
-    <h3>Ways you can lose</h3>
+</details>
+<details class="fold noT"><summary><div><h2>Ways you can lose</h2></div><span class="chev" aria-hidden="true"></span></summary>
     <p class="muted">Real checkmates from computer matches. The trapped L is marked with ✕. Grey L's are statues.</p>
     <div class="qtraps" id="qtraps"></div>
     <p class="qstat">Across 207 checkmates in those matches, the trapped L was touching <b>a blocker 90%</b> of the time, <b>an edge 76%</b>, <b>a statue 37%</b>, the <b>middle 2×2 36%</b> and a <b>corner 34%</b>.</p>
-    <div class="qcols">
-      <div><h3>Winning strategies</h3><ul>
-        <li><b>Take every checkmate you see.</b> Each one removes a rival and gets you closer to being the last L standing, and the crown marks you as the deadliest player still in play.</li>
-        <li><b>Target the leader, but only when it pays.</b> The crown holder has proven they can trap people, so they are the biggest threat. But when one computer hunted the leader all game, it came out on top 8 times in 36, no better than its fair share of 9: hunting dragged the leader down and helped everyone else. Squeeze the leader when the same move also sets up your own checkmate.</li>
-        <li><b>Use blockers to close the last exit.</b> 90% of trapped L's had a blocker touching them. Find the player with the fewest moves and drop a blocker into their last gap.</li>
-        <li><b>Turn people to stone where it hurts others.</b> A statue is a permanent wall. Trap someone far from your own L, ideally between your rivals.</li>
-      </ul></div>
-      <div><h3>Losing habits</h3><ul>
-        <li><b>Hugging the edge.</b> 76% of trapped L's touched an edge: half your exits are gone before anyone moves.</li>
-        <li><b>Parking next to a statue.</b> It never moves, so it is a wall you can never get back. 37% of trapped L's had one beside them.</li>
-        <li><b>Trusting the middle.</b> In the classic game the center is safe. Here it fills up with L's and statues, and 36% of trapped L's touched it. Look for open space, not just the center.</li>
-        <li><b>Leaving a blocker next to yourself.</b> Move it away when you can, or someone else will use it against you.</li>
-        <li><b>Wearing the crown carelessly.</b> It makes you everyone's target. When you are ahead, pick moves that keep the most places open for your L.</li>
-      </ul></div>
-    </div>
-</div>
+</details>
   </div>
 </section>
 <section class="treewin" id="treeSec" hidden role="dialog" aria-modal="true" aria-labelledby="treeTitle">
@@ -226,8 +225,7 @@
       <button class="setup" id="mtnew">New match</button>
     </aside>
   </div>
-  <div class="qrules setup">
-    <h2>Moving Tiles rules</h2>
+  <details class="fold qrules setup"><summary><div><h2>Moving Tiles rules</h2></div><span class="chev" aria-hidden="true"></span></summary>
     <ol>
       <li id="mtRule1">The same L game, but the floor itself moves. Two players start from the classic 4 by 4 opening with 2 blockers. Four players start from the battle pinwheel on 6 by 6, with 4 blockers.</li>
       <li>On your turn: move your L (you must), then you may move one blocker, then you may move <b>one tile</b>.</li>
@@ -241,17 +239,21 @@
       <li>With four players the battle rules apply: statues, checkmate points, the crown, and the collapsing floor after turn 10. A cracking tile can't be moved; it just falls away when its time comes.</li>
       <li>The floor only cracks where losing that tile keeps it in one piece. Only when no tile like that is left can a crack split the floor. Then every island except the biggest drifts away, taking its blockers (they drop back onto the main island), statues and any L standing on it. An L carried off is out, and everyone still standing gets +1.</li>
     </ol>
-  </div>
+  </details>
 </section>
-<section class="band lose cl setup" id="lose">
-  <div class="thead"><div><h2>Ways you can lose</h2><p id="loseSum"></p></div>
-    <div id="loseCtl" hidden><fieldset><legend>Order the ways</legend><div class="seg"><label><input class="qx" type="radio" name="lsort" value="rare" checked><span>Rarest first</span></label><label><input class="qx" type="radio" name="lsort" value="common"><span>Most common first</span></label></div></fieldset>
-    <label class="tgl" id="loseTglWrap" hidden><input type="checkbox" id="loseAll"> Also show positions already lost with perfect play</label></div></div>
-  <div id="loseBody"></div>
-  <div id="loseTip"></div>
+<section class="band rules cl setup">
+<details class="fold"><summary><div><h2>How to play</h2></div><span class="chev" aria-hidden="true"></span></summary>
+  <ol>
+    <li id="ruleDiscs">The board is 4 by 4. Each player owns one L-shaped piece covering four squares, and two black neutral discs belong to nobody.</li>
+    <li>On your turn you must pick up your L and set it down in a different position. You can slide, turn or flip it, and it may reuse some of its old squares, but it can't cover the other L or a disc. Here you place it by swiping across its four squares in one stroke; let go early and the stroke is discarded so you can redraw.</li>
+    <li id="ruleDisc2">Then you may move one neutral disc to any empty square, or leave both where they are.</li>
+    <li>If you can't move your L when your turn starts, you lose.</li>
+  </ol>
+  <p id="solveTxt">The game is small enough to solve completely: this page works out all 18,368 positions when it loads. From the starting position perfect play is a draw, so the Perfect computer never loses. Beat Medium first, then try to survive Perfect and pounce if it ever lets you.</p>
+</details>
 </section>
 <section class="band codes cl setup" id="codes">
-  <h2>Position codes</h2>
+<details class="fold"><summary><div><h2>Position codes</h2></div><span class="chev" aria-hidden="true"></span></summary>
   <p class="lede" id="codeLede">Any position fits in six characters, like <b class="cd">C5 N1 AP</b>: two for the first player's L, two for the second player's L, and two for the discs. Once you learn the three rules below you can read or write a code by eye, and set up any position you like to try your own variants.</p>
   <div class="cgrid">
     <div class="guide">
@@ -270,16 +272,15 @@
       <p class="muted" id="codeStartTxt"></p>
     </form>
   </div>
+</details>
 </section>
-<section class="band rules cl setup">
-  <h2>How to play</h2>
-  <ol>
-    <li id="ruleDiscs">The board is 4 by 4. Each player owns one L-shaped piece covering four squares, and two black neutral discs belong to nobody.</li>
-    <li>On your turn you must pick up your L and set it down in a different position. You can slide, turn or flip it, and it may reuse some of its old squares, but it can't cover the other L or a disc. Here you place it by swiping across its four squares in one stroke; let go early and the stroke is discarded so you can redraw.</li>
-    <li id="ruleDisc2">Then you may move one neutral disc to any empty square, or leave both where they are.</li>
-    <li>If you can't move your L when your turn starts, you lose.</li>
-  </ol>
-  <p id="solveTxt">The game is small enough to solve completely: this page works out all 18,368 positions when it loads. From the starting position perfect play is a draw, so the Perfect computer never loses. Beat Medium first, then try to survive Perfect and pounce if it ever lets you.</p>
+<section class="band lose cl setup" id="lose">
+<details class="fold"><summary><div><h2>Ways you can lose</h2><p id="loseSum"></p></div><span class="chev" aria-hidden="true"></span></summary>
+  <div id="loseCtl" hidden><fieldset><legend>Order the ways</legend><div class="seg"><label><input class="qx" type="radio" name="lsort" value="rare" checked><span>Rarest first</span></label><label><input class="qx" type="radio" name="lsort" value="common"><span>Most common first</span></label></div></fieldset>
+    <label class="tgl" id="loseTglWrap" hidden><input type="checkbox" id="loseAll"> Also show positions already lost with perfect play</label></div>
+  <div id="loseBody"></div>
+  <div id="loseTip"></div>
+</details>
 </section>
 <script type="module" src="/src/main.ts"></script>
 </body></html>

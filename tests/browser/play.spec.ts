@@ -82,7 +82,9 @@ test("a 2-player game against the computer takes a move and answers it on the bo
 	// The menu has every setting and rule but no board, so there is one place to play; the game waits there.
 	await page.locator("#menu").click();
 	await expect(page).toHaveURL(/#menu$/);
-	for (const shown of ["header h1", ".settings", "#play", "#lose"]) await expect(page.locator(shown)).toBeVisible();
+	// On a wide screen every section of the menu is open.
+	for (const shown of ["header h1", ".settings", "#play", ".rules ol", "#codeIn", "#loseBody"])
+		await expect(page.locator(shown)).toBeVisible();
 	// The pickers above the settings card share its edges.
 	for (const picker of [".seg.players", ".seg.variants", ".seg.pieces", "#play"])
 		expect(await sides(page, `header ${picker}`)).toStrictEqual(await sides(page, "main .panel"));
@@ -231,5 +233,99 @@ test("the lesson shows one step at a time, and a swipe only picks squares that c
 	await expect(page.locator("#coach h3")).toHaveText("Move a disc, or end your turn.");
 	await expect(pieceHint).toHaveCount(0);
 	await expect(discHint).toHaveCount(1);
+	expect(errors).toStrictEqual([]);
+});
+
+// Where an element's top edge sits in the whole page, however far the page has scrolled.
+async function pageTop(page: Page, selector: string): Promise<number>
+{
+	return page.locator(selector).evaluate((el) => Math.round(el.getBoundingClientRect().top + scrollY));
+}
+
+test("on a phone the menu's long sections start folded, with position codes above the ways to lose", async ({page}) =>
+{
+	await page.setViewportSize(
+		{
+			width: 390,
+			height: 844,
+		},
+	);
+	const errors = await open(page);
+	const folds = [".rules", "#codes", "#lose"];
+	for (const title of ["The L Game", "L vs T"])
+	{
+		await page.locator("#menu").click();
+		if (title !== "The L Game")
+			await page
+				.getByText(
+					"L vs T",
+					{
+						exact: true,
+					},
+				)
+				.click();
+		await expect(page.locator("header h1")).toHaveText(title);
+		await expect(page.locator("details.fold[open]")).toHaveCount(0);
+		for (const shown of folds) await expect(page.locator(`${shown} summary`)).toBeVisible();
+		for (const hidden of [".rules ol", "#codeIn", "#loseBody"]) await expect(page.locator(hidden)).toBeHidden();
+		// Shortest first, and every heading is within two screens of the top of the menu.
+		const tops = await Promise.all(folds.map(async (fold) => pageTop(page, fold)));
+		expect(tops).toStrictEqual([...tops].toSorted((a, b) => a - b));
+		expect(tops[2]).toBeLessThan(2 * 844);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+		await page.locator("#codes summary").click();
+		await expect(page.locator("#codeIn")).toBeVisible();
+		await expect(page.locator("#loseBody")).toBeHidden();
+		if (title !== "The L Game") continue;
+		// A finished game's button for the ways to lose opens that section, which was folded.
+		await page.locator("#codeIn").fill("P7 K7 CH");
+		await page.locator("#codePlay").click();
+		await expect(page.locator("#result > b")).toHaveText("Computer wins");
+		await page.locator("#seeWays").click();
+		await expect(page.locator("#loseBody")).toBeVisible();
+		await page.locator("#play").click();
+	}
+	expect(errors).toStrictEqual([]);
+});
+
+test("on a phone the 4-player battle's rules and guides start folded, with position codes first", async ({page}) =>
+{
+	await page.setViewportSize(
+		{
+			width: 390,
+			height: 844,
+		},
+	);
+	const errors = await open(page);
+	await page.locator("#menu").click();
+	await page
+		.getByText(
+			"4 players",
+			{
+				exact: true,
+			},
+		)
+		.click();
+	await expect(page.locator("#quad summary h2")).toHaveText([
+		"4-player battle rules",
+		"Position codes for 4 players",
+		"Strategy guide: 4-player battle",
+		"Manual: good and bad positions",
+		"Ways you can lose",
+	]);
+	await expect(page.locator("#quad details.fold[open]")).toHaveCount(0);
+	for (const hidden of ["#quad .qrules ol", "#qgridFig", "#qtraps", "#qweak"])
+		await expect(page.locator(hidden)).toBeHidden();
+	await page
+		.getByText(
+			"Position codes for 4 players",
+			{
+				exact: true,
+			},
+		)
+		.click();
+	await expect(page.locator("#qgridFig")).toBeVisible();
+	await expect(page.locator("#qtraps")).toBeHidden();
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 	expect(errors).toStrictEqual([]);
 });

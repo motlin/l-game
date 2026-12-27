@@ -3,6 +3,7 @@ import {renderLose, setAskWay, type Way, wayOf, wayTag} from "./lose.ts";
 import {mini, miniInner} from "./mini.ts";
 import {fmtCode, other, type Side} from "./rules.ts";
 import {openMenu} from "../screen.ts";
+import {reveal} from "../folds.ts";
 import
 {
 	after,
@@ -534,13 +535,7 @@ function showWay(w: Way | null): void
 	setAskWay(w);
 	openMenu();
 	renderLose();
-	const c = document.querySelector("#lose .nowbox") ?? $("#lose");
-	c.scrollIntoView(
-		{
-			behavior: "smooth",
-			block: "center",
-		},
-	);
+	reveal(document.querySelector("#lose .nowbox") ?? $("#loseBody"), "center");
 }
 
 export function initTree(): void

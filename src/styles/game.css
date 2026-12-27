@@ -149,11 +149,18 @@ legend{font-size:13px;color:var(--soft);margin-bottom:4px}
 .colors summary:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
 .colors .chips{display:flex;gap:4px;flex:none}.colors .chips i{width:18px;height:18px;border-radius:5px;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 .colors .stxt{flex:1;display:grid;line-height:1.2}.colors .stxt small{font-weight:400;font-size:12px;color:var(--soft)}
-.colors .chev{flex:none;width:12px;height:12px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(45deg) translate(-3px,-3px);transition:transform .2s}
-.colors[open] .chev{transform:rotate(-135deg) translate(-3px,-3px)}
+.chev{flex:none;width:12px;height:12px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(45deg) translate(-3px,-3px);transition:transform .2s}
+details[open]>summary .chev{transform:rotate(-135deg) translate(-3px,-3px)}
 .colors[open] summary{border-bottom:2px solid var(--line)}
 .colors .cbody{padding:4px 14px 14px}
-@media (prefers-reduced-motion:reduce){.colors .chev{transition:none}}
+@media (prefers-reduced-motion:reduce){.chev{transition:none}}
+/* A long section of the menu under its heading: open on a wide screen, folded on a phone until its heading is tapped (see src/game/folds.ts). */
+.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;min-height:48px;padding-right:6px;user-select:none}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary>div{flex:1}.fold>summary h2{margin:0}.fold>summary p{margin:4px 0 0;color:var(--soft)}
+.fold>summary:focus-visible{outline:3px solid var(--blue);outline-offset:4px;border-radius:8px}
+.fold[open]>summary{margin-bottom:10px}
+.qguide .fold+.fold{margin-top:16px}
 .crow{display:grid;gap:2px;margin:8px 0 10px}
 .cname{font-size:14px;display:flex;align-items:center;gap:8px}
 .cname small{color:var(--soft);white-space:nowrap}

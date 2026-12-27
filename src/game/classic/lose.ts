@@ -3,6 +3,7 @@ import {showCode} from "./codes.ts";
 import {COMMON, type Common, COMMON_LT, COMMON_T} from "./common.ts";
 import {mini, xy} from "./mini.ts";
 import {bit, cells, fmtCode, other, PH, type Position, type Side, SQ} from "./rules.ts";
+import {reveal} from "../folds.ts";
 import
 {
 	BSL,
@@ -557,11 +558,6 @@ export function initLose(): void
 		if (!b) return;
 		$as("#codeIn", HTMLInputElement).value = fmtCode(b.dataset["code"]!);
 		showCode();
-		$("#codes").scrollIntoView(
-			{
-				behavior: "smooth",
-				block: "start",
-			},
-		);
+		reveal($("#codes details"), "start");
 	});
 }

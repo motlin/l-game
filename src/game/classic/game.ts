@@ -77,6 +77,7 @@ import {openTree, initTree, renderTree} from "./tree.ts";
 import {findTutPos, initTutorial, renderCoach, showIntro} from "./tutorial.ts";
 import {describeVerdict, outcome, type Verdict} from "./verdict.ts";
 import {openMenu} from "../screen.ts";
+import {reveal} from "../folds.ts";
 
 // The 2-player game: the flow of a game, the computer player, hints, input on the board, and drawing it.
 
@@ -859,13 +860,7 @@ function renderPanel(t: Side, hum: boolean): void
 		{
 			openMenu();
 			renderLose();
-			const c = document.querySelector("#lose .nowbox") ?? $("#lose");
-			c.scrollIntoView(
-				{
-					behavior: "smooth",
-					block: "center",
-				},
-			);
+			reveal(document.querySelector("#lose .nowbox") ?? $("#loseBody"), "center");
 		});
 	}
 }
