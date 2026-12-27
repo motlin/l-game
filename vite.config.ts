@@ -1,3 +1,4 @@
+import {cloudflare} from "@cloudflare/vite-plugin";
 import {defineConfig} from "vite-plus";
 import {serviceWorker} from "./scripts/service-worker-build.ts";
 
@@ -242,7 +243,7 @@ export default defineConfig(
 				typeCheck: true,
 			},
 		},
-		plugins: [serviceWorker()],
+		plugins: [serviceWorker(), cloudflare()],
 		build:
 		{
 			outDir: "dist",

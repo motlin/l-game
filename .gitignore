@@ -11,7 +11,7 @@
 /storybook-static
 /test-results
 /playwright-report
-/.wrangler
+/.cloudflare
 
 # misc
 .DS_Store

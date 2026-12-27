@@ -31,8 +31,10 @@ jobs:
       - run: just test-browser
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: dist
-          path: dist
+          name: worker
+          path: .cloudflare/output
+          # Without this the upload skips .cloudflare, because its name starts with a dot.
+          include-hidden-files: true
 
   deploy:
     needs: build
@@ -43,7 +45,7 @@ jobs:
       name: production
       url: https://l-game.motlin.com
     steps:
-      # wrangler.toml comes from the repo; dist/ is what the build job just made.
+      # cloudflare.config.ts comes from the repo; .cloudflare/output is what the build job just made and tested.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -56,11 +58,12 @@ jobs:
       - run: just install
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: dist
-          path: dist
-      # The custom domain is a flag rather than a route in wrangler.toml, as in whos-that's deploy.
+          name: worker
+          path: .cloudflare/output
+      # --prebuilt deploys the exact files the tests ran against; --no-provision stops a mistyped binding from creating a resource.
       - name: Deploy the Worker
-        run: node_modules/.bin/wrangler deploy --domain l-game.motlin.com
+        run: node_modules/.bin/cf deploy --prebuilt --no-provision
         env:
+          CF_SEND_TELEMETRY: "false"
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

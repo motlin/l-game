@@ -20,20 +20,21 @@
 		"test": "node node_modules/vitest/dist/cli.js",
 		"test:ui": "node node_modules/vitest/dist/cli.js --ui",
 		"test:browser": "vp build && playwright test",
-		"deploy": "wrangler deploy --domain l-game.motlin.com",
+		"deploy": "cf deploy --prebuilt --no-provision",
 		"prepare": "VITE_GIT_HOOKS=0 vp config"
 	},
 	"devDependencies":
 	{
+		"@cloudflare/vite-plugin": "2.2.3",
 		"@playwright/test": "1.66.1",
 		"@types/node": "^26.6.12",
+		"cf": "1.4.0",
 		"fallow": "^3.59.0",
 		"markdownlint-cli2": "^0.25.0",
 		"typescript": "^7.1.2",
 		"vite": "catalog:",
 		"vite-plus": "catalog:",
-		"vitest": "catalog:",
-		"wrangler": "^4.176.0"
+		"vitest": "catalog:"
 	},
 	"packageManager": "pnpm@12.12.1"
 }

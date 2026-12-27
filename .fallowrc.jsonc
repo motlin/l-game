@@ -1,7 +1,7 @@
 {
 	"$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
 	// src/pwa/sw.ts is the service worker, which scripts/service-worker-build.ts builds by path.
-	"entry": ["src/pwa/sw.ts", "scripts/*.ts"],
+	"entry": ["src/pwa/sw.ts", "scripts/*.ts", "cloudflare.config.ts"],
 	// mise installs oxfmt-next-line; see .mise/config.toml.
 	"ignoreBinaries": ["oxfmt-next-line"],
 	"rules":

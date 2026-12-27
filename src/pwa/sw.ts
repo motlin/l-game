@@ -1,7 +1,7 @@
 import {PRECACHE_URLS} from "./manifest.ts";
 import {dropStaleCaches, precache, respond} from "./worker.ts";
 
-// The service worker, built to dist/sw.js by scripts/service-worker-build.ts, which puts the build's version and its
+// The service worker, built to sw.js by scripts/service-worker-build.ts, which puts the build's version and its
 // hashed script and stylesheet in place of the placeholders. A new deploy changes that version, so the browser
 // installs the new worker on the next launch. It takes over at once and deletes the old build's cache, so no player
 // is left on an old version.

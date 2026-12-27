@@ -3,11 +3,13 @@ import {type Browser, type BrowserContext, expect, type Page, test} from "@playw
 import {MANIFEST, PRECACHE_URLS} from "../../src/pwa/manifest.ts";
 import {cacheName} from "../../src/pwa/worker.ts";
 
+// Where the Cloudflare Vite plugin puts the site.
+const site = ".cloudflare/output/v1/workers/default/assets";
 // The build minifies the worker, which may quote the version with backticks.
-const version = (): string => /[`"']([0-9a-f]{16})[`"']/.exec(readFileSync("dist/sw.js", "utf8"))?.[1] ?? "";
+const version = (): string => /[`"']([0-9a-f]{16})[`"']/.exec(readFileSync(`${site}/sw.js`, "utf8"))?.[1] ?? "";
 // The build's hashed script and stylesheet, which the worker keeps along with the fixed files.
 const assets = (): string[] =>
-	readdirSync("dist/assets")
+	readdirSync(`${site}/assets`)
 		.toSorted()
 		.map((file) => `/assets/${file}`);
 

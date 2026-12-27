@@ -1,4 +1,4 @@
-# The template's merge-group.yml has every other check; this runs the Playwright tests against wrangler dev.
+# The template's merge-group.yml has every other check; this runs the Playwright tests against vp preview.
 name: Browser tests
 
 on:

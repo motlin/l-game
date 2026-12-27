@@ -16,9 +16,9 @@ install:
 dev *args: install
     vp dev {{ args }}
 
-# Build and serve dist/ on miniflare, the way Cloudflare serves it
+# Build and serve the build on workerd, the way Cloudflare serves it
 worker *args: build
-    wrangler dev {{ args }}
+    vp preview {{ args }}
 
 # Run linter
 lint: install
@@ -65,7 +65,7 @@ test-suites: install build
 test-browser *args: build
     pnpm exec playwright test {{ args }}
 
-# Deploy dist/ to l-game.motlin.com
+# Deploy the build in .cloudflare/output to l-game.motlin.com
 deploy: build
     pnpm run deploy
 

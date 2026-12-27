@@ -21,7 +21,7 @@ export function buildVersion(files: (string | Uint8Array)[]): string
 }
 
 /**
- * Builds src/pwa/sw.ts to dist/sw.js and writes dist/manifest.webmanifest. It runs after the page is final, puts the
+ * Builds src/pwa/sw.ts to sw.js and writes manifest.webmanifest. It runs after the page is final, puts the
  * page's hashed script and stylesheet into the worker as files to keep, and puts a hash of the page, those files, the
  * manifest and the public files the worker keeps into the worker as its cache version. The icons and the _headers file
  * for Cloudflare are copied from public/ as they are.

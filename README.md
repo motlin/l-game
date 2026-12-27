@@ -19,7 +19,7 @@ Edward de Bono's two-player blocking game, from his 1967 book _The Five-Day Cour
 
 ## Installing and playing offline
 
-The game installs from the browser as a standalone app and plays offline. `src/pwa/manifest.ts` holds the manifest and the fixed files the service worker keeps, and `src/pwa/worker.ts` its logic. `scripts/service-worker-build.ts` builds `src/pwa/sw.ts` to `dist/sw.js`, writes `dist/manifest.webmanifest`, and versions the worker's cache with a hash of everything it keeps, so each deploy that changes them is a new worker. `public/_headers` stops Cloudflare caching `sw.js` and the manifest.
+The game installs from the browser as a standalone app and plays offline. `src/pwa/manifest.ts` holds the manifest and the fixed files the service worker keeps, and `src/pwa/worker.ts` its logic. `scripts/service-worker-build.ts` builds `src/pwa/sw.ts` to `sw.js`, writes `manifest.webmanifest`, and versions the worker's cache with a hash of everything it keeps, so each deploy that changes them is a new worker. `public/_headers` stops Cloudflare caching `sw.js` and the manifest.
 
 ## Icons
 
@@ -28,7 +28,7 @@ The game installs from the browser as a standalone app and plays offline. `src/p
 ## Development
 
 - `just dev` runs the Vite dev server.
-- `just worker` builds and serves `dist/` through `wrangler dev`, the way Cloudflare serves it.
+- `just worker` builds and serves the build through `vp preview`, the way Cloudflare serves it. The Cloudflare Vite plugin puts the build in `.cloudflare/output/`, and `cloudflare.config.ts` describes the Worker.
 - `just verify` runs lint, type checks, the build, Fallow, the pre-commit hooks, the unit tests and the Playwright tests.
 
 Pushing to `main` deploys through `.github/workflows/deploy.yml`, which needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets.
